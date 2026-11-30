@@ -22,7 +22,7 @@ The reference generator is at `assets/generate.js`. The canonical token referenc
 3. Install dependency: `npm install pptxgenjs` (local) or `npm install -g pptxgenjs`
 4. Edit the script to replace placeholder content with real content
 5. Run: `node generate.js`
-6. QA: `python -m markitdown output.pptx` — check all slides extracted correctly
+6. Generate with `node generate.js [output-path]` (default `output.pptx`; provide a path for a custom filename). QA: `python -m markitdown output.pptx` — check all slides extracted correctly
 
 ---
 
@@ -34,7 +34,7 @@ The reference generator is at `assets/generate.js`. The canonical token referenc
 | `1E5189` | Navy hover | Section number large type, accent tints |
 | `FBD389` | Indigenous amber | Title/closing band, quote accent, stat numbers on navy |
 | `252423` | Dark surface | Closing slide background |
-| `FAFAF8` | Off-white surface | Content slide background, alternating table rows |
+| `FAF9F8` | Off-white surface | Content slide background, alternating table rows |
 | `2D2D2D` | Text primary | Body text |
 | `474543` | Text secondary | Supporting text, captions, attribution |
 | `FFFFFF` | White | Text on dark/navy backgrounds |
@@ -90,7 +90,7 @@ The reference generator is at `assets/generate.js`. The canonical token referenc
 
 ### Data table
 - Navy header row (white bold text)
-- Alternating `FAFAF8` / white rows
+- Alternating `FAF9F8` / white rows
 - `D8D8D8` borders, 1pt
 
 ### Quote / callout

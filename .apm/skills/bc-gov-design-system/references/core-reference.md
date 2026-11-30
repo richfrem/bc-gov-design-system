@@ -45,7 +45,7 @@
 | Variable | Hex | Usage |
 |---|---|---|
 | `--color-surface-white` | `#FFFFFF` | Default page background |
-| `--color-surface-default` | `#FAFAF8` | Warm off-white sections |
+| `--color-surface-default` | `#FAF9F8` | Warm off-white sections |
 | `--color-surface-hover` | `#EDEBE9` | Hover background |
 | `--color-surface-pressed` | `#E0DEDC` | Pressed background |
 | `--color-surface-disabled` | `#EDEBE9` | Disabled bg |
@@ -81,7 +81,7 @@
 
 ```css
 --font-primary:   'BC Sans', 'Noto Sans', sans-serif;
---font-secondary: 'Roboto', sans-serif;
+--font-secondary: 'BC Sans', sans-serif;
 
 --text-label-sm: 12px;  --lh-label:   18px;
 --text-body-sm:  14px;  --lh-body-sm: 21px;
@@ -216,7 +216,7 @@ BC Sans font files (6 weights × woff + woff2):
       How do I create an account?
       <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
     </button>
-    <div hidden style="padding:16px 20px;font-size:14px;color:#474543;line-height:1.6;background:#FAFAF8;border-top:1px solid #D8D8D8;">
+    <div hidden style="padding:16px 20px;font-size:14px;color:#474543;line-height:1.6;background:#FAF9F8;border-top:1px solid #D8D8D8;">
       You can create an account by visiting the registration page and providing your personal information.
     </div>
   </div>
@@ -228,8 +228,8 @@ BC Sans font files (6 weights × woff + woff2):
 <table style="width:100%;border-collapse:collapse;font-size:14px;">
   <thead>
     <tr>
-      <th scope="col" style="background:#FAFAF8;text-align:left;padding:12px 16px;font-weight:700;border-bottom:2px solid #D8D8D8;">Application ID</th>
-      <th scope="col" style="background:#FAFAF8;text-align:left;padding:12px 16px;font-weight:700;border-bottom:2px solid #D8D8D8;">Status</th>
+      <th scope="col" style="background:#FAF9F8;text-align:left;padding:12px 16px;font-weight:700;border-bottom:2px solid #D8D8D8;">Application ID</th>
+      <th scope="col" style="background:#FAF9F8;text-align:left;padding:12px 16px;font-weight:700;border-bottom:2px solid #D8D8D8;">Status</th>
     </tr>
   </thead>
   <tbody>
@@ -311,7 +311,7 @@ Callout vs Alert: a Callout (light grey/blue/gold, 4px left border, left-only ra
       The B.C. Public Service acknowledges the territories of First Nations around B.C. and is grateful to carry out our work on these lands. We acknowledge the rights, interests, priorities, and concerns of all Indigenous Peoples — First Nations, Métis, and Inuit — respecting and acknowledging their distinct cultures, histories, rights, laws, and governments.
     </p>
   </div>
-  <div style="background:#FAFAF8;padding:32px;">
+  <div style="background:#FAF9F8;padding:32px;">
     <div style="max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap;">
       <div>
         <img src="/assets/icons/bc-logo.png" alt="Government of British Columbia" style="height:38px;display:block;margin-bottom:12px;">
@@ -332,7 +332,7 @@ Callout vs Alert: a Callout (light grey/blue/gold, 4px left border, left-only ra
       </div>
     </div>
   </div>
-  <div style="background:#FAFAF8;border-top:1px solid #353433;padding:12px 32px;">
+  <div style="background:#FAF9F8;border-top:1px solid #353433;padding:12px 32px;">
     <p style="font-size:12px;color:#474543;max-width:1200px;margin:0 auto;">© 2025 Government of British Columbia.</p>
   </div>
 </footer>

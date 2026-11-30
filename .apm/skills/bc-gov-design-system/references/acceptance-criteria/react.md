@@ -1,4 +1,6 @@
-# Acceptance criteria — bc-gov-react skill
+# Acceptance criteria — React
+
+Review each applicable item; automated checks supplement, but do not replace, this checklist.
 
 ## Setup
 - [ ] `@bcgov/design-system-react-components` installed

@@ -1,4 +1,6 @@
-# Acceptance Criteria: sharepoint mode
+# Acceptance criteria — SharePoint
+
+Review each applicable item; automated checks supplement, but do not replace, this checklist.
 
 ## Trigger accuracy
 - MUST route to `sharepoint` for BC design tokens or chrome on SharePoint Online pages, text web parts, or static HTML in a document library.

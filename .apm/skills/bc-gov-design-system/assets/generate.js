@@ -1,7 +1,7 @@
 /**
  * BC Government Design System — PowerPoint template generator
  * Uses pptxgenjs. Run: node generate.js
- * Output: bc-gov-template.pptx
+ * Output: output.pptx by default; optional output path in argv[2]
  *
  * Fonts: Calibri (BC Sans substitute — install BC Sans for production)
  * Colors: BC Design System tokens (no # prefix — pptxgenjs requirement)
@@ -21,7 +21,7 @@ const C = {
   textSecond: "474543",
   textMuted:  "9F9D9C",
   textInvert: "FFFFFF",
-  surface:    "FAFAF8",
+  surface:    "FAF9F8",
   surfaceHov: "EDEBE9",
   dark:       "252423",
   border:     "D8D8D8",
@@ -89,7 +89,7 @@ const pres = new pptxgen();
 pres.layout  = "LAYOUT_16x9";
 pres.author  = "BC Government Design System";
 pres.title   = "BC Government Presentation Template";
-pres.subject = "B.C. Design System v0.7.0";
+pres.subject = "B.C. Government Design System presentation template";
 
 // ─── Slide 1 — Title ─────────────────────────────────────────────────────────
 {
@@ -491,6 +491,7 @@ pres.subject = "B.C. Design System v0.7.0";
 }
 
 // ─── Write file ───────────────────────────────────────────────────────────────
-pres.writeFile({ fileName: path.join(__dirname, "bc-gov-template.pptx") })
-  .then(() => console.log("✓ bc-gov-template.pptx written"))
+const outputPath = process.argv[2] || "output.pptx";
+pres.writeFile({ fileName: outputPath })
+  .then(() => console.log(`✓ ${outputPath} written`))
   .catch(err => { console.error("Error:", err); process.exit(1); });

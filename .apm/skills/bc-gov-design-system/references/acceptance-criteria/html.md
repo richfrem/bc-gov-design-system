@@ -1,4 +1,6 @@
-# Acceptance Criteria — bc-gov-design-system skill
+# Acceptance criteria — HTML/CSS
+
+Review each applicable item; automated checks supplement, but do not replace, this checklist.
 
 ## Trigger accuracy
 - MUST trigger for any prompt mentioning BC Government branding, BC Sans font, BC color palette, BC Gov website, or WCAG 2.1 AA + government context

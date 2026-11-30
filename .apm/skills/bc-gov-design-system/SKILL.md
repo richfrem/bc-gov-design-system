@@ -36,7 +36,7 @@ If the target is unclear, ask which technology; if it is plain HTML or unspecifi
 
 1. BC Sans only. Never substitute Inter, Roboto or system fonts.
 2. Use design tokens (`--color-*`, `--text-*`) from `assets/colors_and_type.css`, not raw hex, except in `pptx` where hex without `#` is required.
-3. Primary navy `#013366`; focus ring 2px `#2E5DD7` with 4px offset, always visible.
+3. Primary navy `#013366`; focus ring 2px `#2E5DD7` with 2px offset, always visible.
 4. WCAG 2.1 AA: no text contrast below 4.5:1.
 5. Sentence case for buttons, headings and nav. No emoji, gradients or heavy shadows.
 6. Full-page layouts include the Indigenous acknowledgment footer band.
@@ -61,15 +61,17 @@ If the target is unclear, ask which technology; if it is plain HTML or unspecifi
 - `assets/fonts/`: BC Sans `.woff2`/`.woff` and `LICENSE`.
 - `assets/icons/bc-logo.png`: official wordmark.
 - `assets/generate.js`: reference PPTX generator (`pptx` mode).
+- `scripts/verify_bc.py`: static checks; `scripts/verify_render.mjs`: optional browser checks.
 - `assets/examples/ui-kit/index.html` ([README](assets/examples/ui-kit/README.md)) and `assets/examples/preview/*.html`: working HTML component references (open in a browser).
 
 ## Verification
 
-Check the output against the mode's acceptance file before reporting done: [design-system](references/acceptance-design-system.md) (`core`), [react](references/acceptance-react.md), [blazor](references/acceptance-blazor.md), [pptx](references/acceptance-pptx.md), [sharepoint](references/acceptance-sharepoint.md). Trigger evals are in `evals/evals.json`.
+Run `python3 scripts/verify_bc.py --mode <mode> --target <path>`; for a rendered page also run `node scripts/verify_render.mjs --url <url>` when Playwright is available. Pass `--mode react` for React focus indicators, `--fragment` for hosted fragments, and `--full-page` where applicable. These checks do not replace human review. Check the output against the mode's acceptance file before reporting done: [design-system](references/acceptance-criteria/html.md) (`core`), [react](references/acceptance-criteria/react.md), [blazor](references/acceptance-criteria/blazor.md), [pptx](references/acceptance-criteria/pptx.md), [sharepoint](references/acceptance-criteria/sharepoint.md). Trigger evals are in `evals/evals.json`.
 
 ## References
 
 - Modes: [core](references/modes/core.md) • [react](references/modes/react.md) • [blazor](references/modes/blazor.md) • [pptx](references/modes/pptx.md) • [sharepoint](references/modes/sharepoint.md)
+- Retrofit existing pages using [retrofit-workflow.md](references/retrofit-workflow.md).
 - Detail: [core-reference.md](references/core-reference.md) • [react-reference.md](references/react-reference.md) • [brand-foundations.md](references/brand-foundations.md) • [inline-style-hosts.md](references/inline-style-hosts.md) • [upstream-sources.md](references/upstream-sources.md)
 
 Upstream: <https://www2.gov.bc.ca/gov/content/digital/design-system> • [components](https://www2.gov.bc.ca/gov/content/digital/design-system/components) • [design tokens](https://www2.gov.bc.ca/gov/content/digital/design-system/foundations/design-tokens) • <https://github.com/bcgov/design-system>. BC Sans is © Province of British Columbia (see `assets/fonts/LICENSE`).
