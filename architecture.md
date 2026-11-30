@@ -15,8 +15,11 @@ claude-design-bc-gov-design-system/
 │   │   ├── react-reference.md                # React component patterns
 │   │   ├── inline-style-hosts.md             # Hosts that strip <style> (SharePoint, CMS, email)
 │   │   ├── brand-foundations.md              # Voice, layout, state and motion rules
-│   │   └── acceptance-<mode>.md              # Per-mode acceptance criteria
+│   │   ├── retrofit-workflow.md              # Incremental migration and verification
+│   │   └── acceptance-criteria/              # html, react, blazor, pptx, sharepoint checklists
 │   ├── assets/                               # colors_and_type.css, BC Sans fonts, logo, generate.js, examples/ (UI kit, previews)
+│   ├── scripts/                              # verify_bc.py and optional verify_render.mjs
+│   ├── tests/                                # test_verify_bc.py regression tests
 │   └── evals/evals.json                      # Trigger evals (root array, should_trigger)
 ├── README.md
 ├── INSTALL.md                                # Global and project-local APM install
@@ -62,4 +65,4 @@ python3 <path-to-packaging-with-apm>/scripts/validate_apm_package.py --path .
 python3 <path-to-authoring-skills>/scripts/audit_skill.py .apm/skills/bc-gov-design-system --mode source
 ```
 
-Each mode is checked against its `references/acceptance-<mode>.md`.
+Review each mode against `references/acceptance-criteria/<mode>.md` (`html.md` for `core`). Run `scripts/verify_bc.py` and, when Playwright is available, `scripts/verify_render.mjs`; run the static checker regression tests with `python3 -m unittest discover -s .apm/skills/bc-gov-design-system/tests`.

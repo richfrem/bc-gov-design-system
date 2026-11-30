@@ -5,14 +5,8 @@
  *
  * Font note: BC Sans is the mandatory typeface for BC government services.
  * It is maintained by GCPE and not available on Google Fonts.
- * Substitute: Noto Sans (Google Fonts) — closest open-source match.
  * Download BC Sans: https://www2.gov.bc.ca/gov/content/governments/services-for-government/bc-bid-resources/goods-and-services-catalogue/bc-fonts
  */
-
-/* ─────────────────────────────────────────────────
-   FONT IMPORTS — Roboto fallback only
-   ───────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
 
 /* ─────────────────────────────────────────────────
    BC SANS FONT-FACE
@@ -73,7 +67,7 @@
 
   /* Font families */
   --font-primary: 'BC Sans', sans-serif;
-  --font-secondary: 'Roboto', sans-serif;
+  --font-secondary: 'BC Sans', sans-serif;
 
   /* Type scale */
   --text-label-sm:   12px;

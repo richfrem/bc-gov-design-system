@@ -1,4 +1,6 @@
-# Acceptance criteria — bc-gov-blazor skill
+# Acceptance criteria — Blazor
+
+Review each applicable item; automated checks supplement, but do not replace, this checklist.
 
 ## Setup
 - [ ] BC Sans `@font-face` declarations present for all 4 weights

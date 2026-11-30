@@ -1,4 +1,6 @@
-# Acceptance criteria — bc-gov-pptx skill
+# Acceptance criteria — PowerPoint
+
+Review each applicable item; automated checks supplement, but do not replace, this checklist.
 
 ## Required slides
 - [ ] Title slide with BC logo, navy background, amber bottom band

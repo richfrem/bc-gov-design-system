@@ -113,7 +113,7 @@ The design system's **Menu** is an action/option list (rows, section headers, di
 ## Typography
 
 - **Primary font:** `'BC Sans', 'Noto Sans', sans-serif` — mandatory, never substitute with Inter or system fonts
-- **Secondary font:** `'Roboto', sans-serif` — labels, tags, small UI text only
+- **Labels and tags:** Use BC Sans, including for small UI text.
 - **Type scale:** 12px (label) → 14px (body-sm) → 16px (body) → 18px (body-lg/h6) → 20px (h5) → 24px (h4) → 28px (h3) → 32px (h2) → 36px (h1) → 48px (display)
 - **Body line-height:** 27px (16px text), headings 1.5 ratio (h1 54px, h2/h3 48px, h4 36px, h5 34px, h6 ~31px), display normal
 - **Weights:** 400 (regular), 700 (bold) — light (300) for display use only
@@ -165,7 +165,7 @@ Common: `--space-2` 8px, `--space-4` 16px, `--space-5` 24px, `--space-6` 32px, `
 .btn-blue { background:#013366; color:#fff; padding:10px 20px; font-size:16px; border:none; }
 .btn-blue:hover { background:#1E5189; }
 .btn-outline { background:#fff; color:#013366; border-color:#013366; padding:10px 20px; font-size:16px; }
-.btn-outline:hover { background:#FAFAF8; }
+.btn-outline:hover { background:#FAF9F8; }
 .btn-link { background:none; border:none; color:#255A90; font-size:14px; font-weight:400; text-decoration:underline; cursor:pointer; padding:0; }
 .btn-sm { padding:6px 14px; font-size:14px; }
 ```
@@ -235,7 +235,7 @@ Use `role="alert"` for errors/warnings, `role="status"` for info/success.
       rights, laws, and governments.
     </p>
   </div>
-  <div style="background:#FAFAF8; border-top:1px solid #353433; padding:12px 32px;">
+  <div style="background:#FAF9F8; border-top:1px solid #353433; padding:12px 32px;">
     <p style="font-size:12px; color:#474543; max-width:1200px; margin:0 auto;">
       © 2025 Government of British Columbia.
     </p>

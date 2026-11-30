@@ -19,6 +19,7 @@ Version: components v0.8.1, tokens v5.0.0 (checked against the upstream repo; se
 
 ## Content fundamentals
 
+- **Reading level:** Aim for Grade 8 or lower; check longer public-facing content with the Flesch–Kincaid grade level formula and review clarity with readers.
 - **Tone:** professional, plain and direct. No jargon or legalese. No exclamation marks; calm and authoritative.
 - **Person:** first person plural ("we", "our") when the government speaks (*"We can help in over 220 languages."*); second person ("you", "your") when addressing the user (*"Import this library into your project."*).
 - **Casing:** sentence case for headings, labels, nav links and button text ("Submit form", not "Submit Form"). Keep acronyms: BC, B.C., GCPE, TDD.
@@ -32,7 +33,7 @@ Version: components v0.8.1, tokens v5.0.0 (checked against the upstream repo; se
 ### Colour use
 
 - Primary navy `#013366` for primary buttons and header accents. Hover `#1E5189` (lighter), pressed `#01264C` (darker).
-- Focus ring `#2E5DD7`, 2px solid, 4px offset; accessibility-critical, never removed.
+- Focus ring `#2E5DD7`, 2px solid, 2px offset; accessibility-critical, never removed.
 - Text `#2D2D2D`, secondary `#474543`, placeholder and disabled `#9F9D9C`. Link `#255A90`.
 - Surfaces: white or warm off-white `#FAF9F8`; hover `#EDEBE9`; pressed `#E0DEDC`. Border and divider `#D8D8D8`.
 - Semantic: danger `#CE3E39` (hover `#A2312D`, bg `#F4E1E2`), success `#42814A` (bg `#F6FFF8`), warning `#F8BB47` (bg `#FEF1D8`), info bg `#D8EAFD`.
@@ -40,14 +41,14 @@ Version: components v0.8.1, tokens v5.0.0 (checked against the upstream repo; se
 
 ### Typography
 
-- BC Sans (humanist sans-serif; regular, bold, italic, light) is mandatory. Roboto is the secondary face at 12-16px for labels and tags. No serif or display faces.
+- BC Sans (humanist sans-serif; regular, bold, italic, light) is mandatory for all text, including labels and tags. No alternate, serif or display faces.
 - Scale: 12 (label-sm), 14 (body-sm), 16 (body), 18 (body-lg), 20 (h5), 24 (h4), 28 (h3), 32 (h2), 36 (h1), 48 (display). Body line height about 1.5 (21px at 14px); display 100%.
 
 ### Spacing and layout
 
 - 8px base grid. Component padding 8/12/16/24px by size; gaps between related items 8/16/24/32px.
 - Maximum content width 1440px, centred, 36px horizontal padding; 12-column grid, 1392px total.
-- Header 54px tall without a subheader, 94px with one. Footer: dark Indigenous acknowledgment band (127px), a light information band and a copyright strip.
+- Header 56px tall without a subheader, 96px with one. Footer: dark Indigenous acknowledgment band (127px), a light information band and a copyright strip.
 - Documentation pages: section padding 48px top, 96px horizontal, 88px bottom; the 24px page radius is for the presentation frame only.
 
 ### Surfaces, borders, shadows
@@ -82,4 +83,4 @@ Use them for component patterns when `core-reference.md` does not show the exact
 
 ## Known export differences
 
-The original Claude Design export (since removed) listed the surface colour as `#FAFAF8` and a 2px focus offset in one rule list. This skill uses the canonical `#FAF9F8` and the 4px offset from `colors_and_type.css`. Its UI kit used a Noto Sans stand-in; the bundled BC Sans files are used here.
+The original Claude Design export (since removed) listed the surface colour as `#FAFAF8` and a 2px focus offset in one rule list. This skill uses the canonical `#FAF9F8` and the 2px offset from `colors_and_type.css`. Its UI kit used a Noto Sans stand-in; the bundled BC Sans files are used here.
