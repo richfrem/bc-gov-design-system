@@ -17,8 +17,8 @@ You are styling an **Oracle Forms 14c** application (desktop Java client: the Fo
 
 | Foundation | Fit | How |
 |---|---|---|
-| Colour tokens | Partial | Nearest Forms palette colour per token (ΔE under 10 for navy, surfaces, info and danger backgrounds); every role checked for 4.5:1 |
-| Typography (BC Sans) | Full once installed | `FontName="BC Sans"` plus the font installed on each client ([desktop-fonts.md](../desktop-fonts.md)); CSS px × 0.75 = Forms points |
+| Colour tokens | Full at run time, near at design time | Exact colours applied by `bcds_theme` at run time; nearest palette colours in the object library (neutrals within ΔE 3, navy 9.4); every role checked for 4.5:1 |
+| Typography (BC Sans) | Full once installed (verified) | `FontName="BC Sans"` plus the font installed on each client ([desktop-fonts.md](../desktop-fonts.md)); CSS px × 0.75 = Forms points |
 | Type scale | Partial | `FontSize` in hundredths of a point (body 16px = 1200, label 12px = 900, h3 28px = 2100) |
 | Spacing | Partial | Pixel coordinates (`RealUnit="Pixel"`) on the 8px grid: 16px between fields, 24px between groups |
 | Buttons | Partial | Primary (navy, white bold text), secondary (white, navy text), danger; no rounded corners or hover colour |
@@ -35,7 +35,7 @@ Report the result as "BC design tokens applied to Oracle Forms", never "design-s
 ## Generate the theme
 
 ```bash
-python3 scripts/generate_oracle_forms_theme.py --out <build-folder> [--prefix BCDS] [--runtime-colours palette]
+python3 scripts/generate_oracle_forms_theme.py --out <build-folder> [--prefix BCDS] [--runtime-colours rgb255|palette]
 ```
 
 It reads `assets/colors_and_type.css` and writes:
@@ -43,7 +43,7 @@ It reads `assets/colors_and_type.css` and writes:
 | File | What |
 |---|---|
 | `bcds_theme_olb.xml` | Object library `BCDS_THEME`, tab `BCDS_STANDARD`: 18 visual attributes `BCDS_VA_<ROLE>` and property classes `BCDS_PC_TEXT_ITEM`, `_DISPLAY_ITEM`, `_BUTTON_PRIMARY`, `_BUTTON_SECONDARY`, `_BUTTON_DANGER`, `_CANVAS`, `_TAB_CANVAS` |
-| `bcds_theme.pld` | Library source: package `BCDS_THEME` with each colour token as hex, `apply_item(item, role)`, `apply_canvas(canvas)`, `mark_current_item`, `unmark_item`, `colour_spec(hex)` |
+| `bcds_theme.pld` | Library source: package `BCDS_THEME` with each colour token as hex, `apply_item(item, role)`, `apply_canvas(canvas)`, `mark_current_item`, `unmark_item`, `colour_spec(hex)` (exact `rRgGbB` 0–255 by default) |
 | `bcds_theme_mapping.md` | Token, palette match, ΔE, and the contrast of each role before and after mapping |
 
 Roles: `TEXT`, `TEXT_SECONDARY`, `DISPLAY`, `DISABLED`, `CANVAS`, `PROMPT`, `BUTTON_PRIMARY`, `BUTTON_SECONDARY`, `BUTTON_DANGER`, `CURRENT_RECORD`, `CURRENT_ITEM`, `INFO`, `SUCCESS`, `WARNING`, `DANGER`, `HEADER`, `TITLE`, `FOOTER`.
@@ -52,17 +52,25 @@ Verified on Forms 14.1.2 (2026-12-02): the XML passes the Forms 14c schema, buil
 
 ## Colours: the Forms palette
 
-The Forms client draws only colours in its palette (`<Oracle Home>/guicommon/vgs/admin/resource/US/default.pal`): `rRgGbB` with R and G in 0, 25, 50, 75, 88, 100 and B in 0, 50, 75, 88, 100, the named colours (`black`, `white`, `darkblue`, ...) and `gray4` to `gray96`. **Hex values and other percentages compile but draw black**, which shows up as a black canvas with invisible text.
+Two different rules apply, both verified in FSAL 14.1.2 (2026-12-02):
 
-So the generator maps each token to its nearest palette colour (CIE76 ΔE) and then, for any text colour whose match would drop a role below 4.5:1, picks the nearest colour that passes. Current notable mappings: `brand-primary` `#013366` → `r0g25b50`; `surface-default` → `white`; `info-bg` → `r75g88b100`; `danger-bg` → `r100g88b88`; `text-primary` and `text-secondary` → `black` (until the gray series is verified).
+| Where | Accepted | Anything else |
+|---|---|---|
+| Design time: `BackColor`, `ForegroundColor` in XML, visual attributes, property classes | Palette names only (`<Oracle Home>/guicommon/vgs/admin/resource/US/default.pal`): `rRgGbB` **percentages** with R and G in 0, 25, 50, 75, 88, 100 and B in 0, 50, 75, 88, 100; `gray4` to `gray96` (steps of 4, **light to dark**: `gray4` is 96% white, `gray88` nearly black); named colours (`black`, `white`, `darkblue`, ...) | Compiles, then **draws black** (black canvas, invisible text) |
+| Run time: `SET_ITEM_PROPERTY`, `SET_CANVAS_PROPERTY`, ... `BACKGROUND_COLOR` / `FOREGROUND_COLOR` | Any colour as `rRgGbB` with **0–255** values: `'r1g51b102'` draws exactly `#013366` | `'#013366'` is ignored silently; `'r0g20b40'` is read as 0–255 (nearly black), not percentages |
+
+So the theme works in two layers:
+
+1. **Object library (design time):** each token mapped to its nearest palette colour (CIE76 ΔE), with a contrast check for every role; a text colour whose match would drop a role below 4.5:1 moves to the nearest colour that passes. The form looks right even before any code runs.
+2. **PL/SQL theme (run time):** `bcds_theme.apply_item` / `apply_canvas` set the **exact** token colours (`g_colour_mode := 'RGB255'`, the default; `--runtime-colours palette` to stay on palette names).
+
+Current mappings: `brand-primary` `#013366` → `r0g25b50` (ΔE 9.4); `text-primary` → `gray84` (1.9); `text-secondary` → `gray72` (1.7); `surface-default` → `gray4` (1.6); `surface-hover` → `gray8` (1.2); `surface-dark` → `gray84`; `border` → `r88g88b88` (2.8); `info-bg` → `r75g88b100` (8.7); `danger-bg` → `r100g88b88` (4.5). Every role passes AA on the palette.
 
 The web tokens themselves give `text-danger` on `danger-bg` only 3.82:1 (below AA); the palette pair reaches 5.28:1.
 
-**Not verified yet:** whether run-time `SET_ITEM_PROPERTY(..., BACKGROUND_COLOR, 'r1g51b102')` draws an exact colour (`--runtime-colours rgb255`), and which way `grayN` runs. Until then keep `--runtime-colours palette`.
-
 ## Fonts
 
-FSAL draws with fonts installed on the computer running it. Web fonts cannot be used. Install BC Sans once per client computer with `scripts/install_bc_sans_desktop.py --install`, then restart FSAL. Without it, Java substitutes another font without warning. Details: [desktop-fonts.md](../desktop-fonts.md).
+FSAL draws with fonts installed on the computer running it. Web fonts cannot be used. Install BC Sans once per client computer with `scripts/install_bc_sans_desktop.py --install`, then restart FSAL. Without it, Java substitutes another font without warning: for example `Segoe UI`, common in older forms, is not on macOS and becomes Java's `Dialog`. Verified on macOS: after installation Java resolves `BC Sans` to `BCSans-Regular` and FSAL draws it. Details: [desktop-fonts.md](../desktop-fonts.md).
 
 ## Modern patterns in Forms constructs
 
