@@ -6,7 +6,8 @@ description: >
   BC Sans font, BC color palette, government forms, WCAG 2.1 AA government UI, Indigenous
   acknowledgment footer, @bcgov/design-system-react-components, BC Gov React or Next.js app,
   BC Gov Blazor or Razor component, BC Gov PowerPoint or slide deck, BC design system PPTX,
-  BC Gov SharePoint Online page or intranet styling.
+  BC Gov SharePoint Online page or intranet styling, BC Gov Oracle Forms look and feel
+  (object library, visual attributes, BC Sans in Forms), BC Sans for desktop apps.
   Not for non-BC or generic UI work.
 user-invocable: true
 allowed-tools: Bash, Read, Write
@@ -14,7 +15,7 @@ allowed-tools: Bash, Read, Write
 
 # BC Government Design System
 
-One skill, five modes. Pick the mode from the target technology, then read that mode file before writing any code.
+One skill, six modes. Pick the mode from the target technology, then read that mode file before writing any code.
 
 ## Contents
 
@@ -29,6 +30,7 @@ One skill, five modes. Pick the mode from the target technology, then read that 
 | `blazor` | Blazor Server or WASM, Razor components | [modes/blazor.md](references/modes/blazor.md) |
 | `pptx` | PowerPoint decks and slide templates | [modes/pptx.md](references/modes/pptx.md) |
 | `sharepoint` | SharePoint Online pages, text web parts, static HTML in document libraries, shared font/CSS assets | [modes/sharepoint.md](references/modes/sharepoint.md) |
+| `oracle-forms` | Oracle Forms 14c screens: generated object library and PL/SQL theme, palette colours, BC Sans on desktop clients | [modes/oracle-forms.md](references/modes/oracle-forms.md) |
 
 If the target is unclear, ask which technology; if it is plain HTML or unspecified web UI, use `core`.
 
@@ -61,16 +63,17 @@ If the target is unclear, ask which technology; if it is plain HTML or unspecifi
 - `assets/fonts/`: BC Sans `.woff2`/`.woff` and `LICENSE`.
 - `assets/icons/bc-logo.png`: official wordmark.
 - `assets/generate.js`: reference PPTX generator (`pptx` mode).
+- `scripts/generate_oracle_forms_theme.py`: Oracle Forms object library and PL/SQL theme from the tokens; `scripts/install_bc_sans_desktop.py`: BC Sans for desktop and Java programs ([desktop-fonts.md](references/desktop-fonts.md)).
 - `scripts/verify_bc.py`: static checks; `scripts/verify_render.mjs`: optional browser checks.
 - `assets/examples/ui-kit/index.html` ([README](assets/examples/ui-kit/README.md)) and `assets/examples/preview/*.html`: working HTML component references (open in a browser).
 
 ## Verification
 
-Run `python3 scripts/verify_bc.py --mode <mode> --target <path>`; for a rendered page also run `node scripts/verify_render.mjs --url <url>` when Playwright is available. Pass `--mode react` for React focus indicators, `--fragment` for hosted fragments, and `--full-page` where applicable. These checks do not replace human review. Check the output against the mode's acceptance file before reporting done: [design-system](references/acceptance-criteria/html.md) (`core`), [react](references/acceptance-criteria/react.md), [blazor](references/acceptance-criteria/blazor.md), [pptx](references/acceptance-criteria/pptx.md), [sharepoint](references/acceptance-criteria/sharepoint.md). Trigger evals are in `evals/evals.json`.
+Run `python3 scripts/verify_bc.py --mode <mode> --target <path>`; for a rendered page also run `node scripts/verify_render.mjs --url <url>` when Playwright is available. Pass `--mode react` for React focus indicators, `--fragment` for hosted fragments, and `--full-page` where applicable. These checks do not replace human review. Check the output against the mode's acceptance file before reporting done: [design-system](references/acceptance-criteria/html.md) (`core`), [react](references/acceptance-criteria/react.md), [blazor](references/acceptance-criteria/blazor.md), [pptx](references/acceptance-criteria/pptx.md), [sharepoint](references/acceptance-criteria/sharepoint.md), [oracle-forms](references/acceptance-criteria/oracle-forms.md). Trigger evals are in `evals/evals.json`.
 
 ## References
 
-- Modes: [core](references/modes/core.md) • [react](references/modes/react.md) • [blazor](references/modes/blazor.md) • [pptx](references/modes/pptx.md) • [sharepoint](references/modes/sharepoint.md)
+- Modes: [core](references/modes/core.md) • [react](references/modes/react.md) • [blazor](references/modes/blazor.md) • [pptx](references/modes/pptx.md) • [sharepoint](references/modes/sharepoint.md) • [oracle-forms](references/modes/oracle-forms.md) • [desktop-fonts](references/desktop-fonts.md)
 - Retrofit existing pages using [retrofit-workflow.md](references/retrofit-workflow.md).
 - Detail: [core-reference.md](references/core-reference.md) • [react-reference.md](references/react-reference.md) • [brand-foundations.md](references/brand-foundations.md) • [inline-style-hosts.md](references/inline-style-hosts.md) • [upstream-sources.md](references/upstream-sources.md)
 

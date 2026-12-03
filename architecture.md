@@ -1,6 +1,6 @@
 # Architecture Overview
 
-This repository packages the official **B.C. Government Design System** (tokens v5, components v0.8, BC Sans, WCAG 2.1 AA rules) as **one APM skill**, `bc-gov-design-system`, with five modes. There is no plugin wrapper: primitives live in `.apm/skills/` at the repository root, the skill is self-contained, and nothing is symlinked.
+This repository packages the official **B.C. Government Design System** (tokens v5, components v0.8, BC Sans, WCAG 2.1 AA rules) as **one APM skill**, `bc-gov-design-system`, with six modes. There is no plugin wrapper: primitives live in `.apm/skills/` at the repository root, the skill is self-contained, and nothing is symlinked.
 
 ## 1. Directory structure
 
@@ -10,13 +10,13 @@ claude-design-bc-gov-design-system/
 ├── .apm/skills/bc-gov-design-system/
 │   ├── SKILL.md                              # Router: picks the mode
 │   ├── references/
-│   │   ├── modes/                            # core, react, blazor, pptx, sharepoint playbooks
+│   │   ├── modes/                            # core, react, blazor, pptx, sharepoint, oracle-forms playbooks
 │   │   ├── core-reference.md                 # Full token and component patterns
 │   │   ├── react-reference.md                # React component patterns
 │   │   ├── inline-style-hosts.md             # Hosts that strip <style> (SharePoint, CMS, email)
 │   │   ├── brand-foundations.md              # Voice, layout, state and motion rules
 │   │   ├── retrofit-workflow.md              # Incremental migration and verification
-│   │   └── acceptance-criteria/              # html, react, blazor, pptx, sharepoint checklists
+│   │   └── acceptance-criteria/              # html, react, blazor, pptx, sharepoint, oracle-forms checklists
 │   ├── assets/                               # colors_and_type.css, BC Sans fonts, logo, generate.js, examples/ (UI kit, previews)
 │   ├── scripts/                              # verify_bc.py and optional verify_render.mjs
 │   ├── tests/                                # test_verify_bc.py regression tests
@@ -36,6 +36,7 @@ claude-design-bc-gov-design-system/
 | `blazor` | Blazor Server or WASM, Razor | `references/modes/blazor.md` |
 | `pptx` | PowerPoint decks via `assets/generate.js` | `references/modes/pptx.md` |
 | `sharepoint` | SharePoint Online pages, text web parts, static HTML in libraries, shared assets | `references/modes/sharepoint.md` |
+| `oracle-forms` | Oracle Forms 14c: object library and PL/SQL theme generated from the tokens (`scripts/generate_oracle_forms_theme.py`), Forms palette mapping, BC Sans for desktop clients (`scripts/install_bc_sans_desktop.py`) | `references/modes/oracle-forms.md` |
 
 ```mermaid
 flowchart LR
@@ -45,6 +46,7 @@ flowchart LR
     R -->|Blazor| B[blazor]
     R -->|Deck| P[pptx]
     R -->|SharePoint| S[sharepoint]
+    R -->|Oracle Forms| OF[oracle-forms]
     C & B & P --> CR[core-reference.md]
     X --> RR[react-reference.md]
     S --> IH[inline-style-hosts.md]
