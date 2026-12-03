@@ -38,6 +38,8 @@ Report the result as "BC design tokens applied to Oracle Forms", never "design-s
 python3 scripts/generate_oracle_forms_theme.py --out <build-folder> [--prefix BCDS] [--runtime-colours rgb255|palette]
 ```
 
+`--base-size 10` sets the body text to 10 pt and scales every role with it (header 15, title 18, labels 9; never below 8). The default keeps the web scale (16 px body = 12 pt), which looks large in the Java client: dates and labels get cut off in grids. Verified in FSAL 14.1.2 (2026-12-03): a 10 pt search screen fits 1400 x 680 pixels with ten columns.
+
 It reads `assets/colors_and_type.css` and writes:
 
 | File | What |
@@ -58,6 +60,7 @@ Two different rules apply, both verified in FSAL 14.1.2 (2026-12-02):
 |---|---|---|
 | Design time: `BackColor`, `ForegroundColor` in XML, visual attributes, property classes | Palette names only (`<Oracle Home>/guicommon/vgs/admin/resource/US/default.pal`): `rRgGbB` **percentages** with R and G in 0, 25, 50, 75, 88, 100 and B in 0, 50, 75, 88, 100; `gray4` to `gray96` (steps of 4, **light to dark**: `gray4` is 96% white, `gray88` nearly black); named colours (`black`, `white`, `darkblue`, ...) | Compiles, then **draws black** (black canvas, invisible text) |
 | Run time: `SET_ITEM_PROPERTY`, `SET_CANVAS_PROPERTY`, ... `BACKGROUND_COLOR` / `FOREGROUND_COLOR` | Any colour as `rRgGbB` with **0–255** values: `'r1g51b102'` draws exactly `#013366` | `'#013366'` is ignored silently; `'r0g20b40'` is read as 0–255 (nearly black), not percentages |
+| Run time: `SET_ITEM_PROPERTY(..., FONT_SIZE, n)` | **Hundredths of a point**, as in XML `FontSize`: `1200` is 12 pt (`GET_ITEM_PROPERTY` reads a design-time `FontSize="1200"` back as `1200`) | `12` is 0.12 pt: the text disappears (fixed in `bcds_theme.apply_item`, which once passed `1200/100`) |
 
 So the theme works in two layers:
 
