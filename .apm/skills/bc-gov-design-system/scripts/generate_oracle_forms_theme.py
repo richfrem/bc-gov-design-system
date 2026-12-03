@@ -27,8 +27,8 @@ CLI Arguments:
     --out DIR                Output folder (created)
     --prefix NAME            Object name prefix (default BCDS; letters, digits, underscore)
     --css FILE               Token file (default: assets/colors_and_type.css)
-    --runtime-colours MODE   Default colour format the PL/SQL helpers use at run time:
-                             palette (default, proven) | rgb255 | percent (set after testing)
+    --runtime-colours MODE   Colour format the PL/SQL helpers use at run time:
+                             rgb255 (default: exact colours, 'r1g51b102', verified in FSAL) | palette
 
 Output / exit codes:
     The three files. 0 = written, 1 = a token is missing, 2 = usage.
@@ -104,8 +104,11 @@ def _lab(rgb: Tuple[int, int, int]) -> Tuple[float, float, float]:
 
 
 def palette() -> Dict[str, str]:
-    """Forms default palette colour names -> hex (grayN left out until its direction is verified)."""
+    """Forms default palette colour names -> hex. grayN runs light to dark: gray4 is 96% white (verified in FSAL)."""
     entries = dict(NAMED)
+    for n in range(4, 100, 4):
+        v = round(255 * (100 - n) / 100)
+        entries[f"gray{n}"] = "#%02X%02X%02X" % (v, v, v)
     for r in STEPS_RG:
         for g in STEPS_RG:
             for b in STEPS_B:
@@ -204,7 +207,8 @@ def build_pld(prefix: str, tokens: Dict[str, str], colour: Dict[str, str], mode:
   -- Do not edit by hand; regenerate. Colour tokens (exact hex; the comment is the Forms palette match):
 {consts}
   c_font CONSTANT VARCHAR2(30) := 'BC Sans';
-  -- How colours are written at run time: 'PALETTE' (proven), 'RGB255' or 'PERCENT' (set after testing).
+  -- How colours are written at run time: 'RGB255' draws the exact token colour ('r1g51b102', values 0-255;
+  -- verified in FSAL 14.1.2); 'PALETTE' uses the nearest palette name. Hex strings are ignored at run time.
   g_colour_mode VARCHAR2(10) := '{mode.upper()}';
   FUNCTION colour_spec(p_hex IN VARCHAR2) RETURN VARCHAR2;
   PROCEDURE role_style(p_role IN VARCHAR2, p_bg OUT VARCHAR2, p_fg OUT VARCHAR2, p_size OUT NUMBER, p_bold OUT BOOLEAN);
@@ -230,8 +234,6 @@ PACKAGE BODY {p}_theme IS
   BEGIN
     IF g_colour_mode = 'RGB255' THEN
       RETURN 'r' || r || 'g' || g || 'b' || b;
-    ELSIF g_colour_mode = 'PERCENT' THEN
-      RETURN 'r' || ROUND(r * 100 / 255) || 'g' || ROUND(g * 100 / 255) || 'b' || ROUND(b * 100 / 255);
     END IF;
     RETURN palette_name(p_hex);
   END;
@@ -307,7 +309,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--prefix", default="BCDS")
     ap.add_argument("--css", default=str(ASSETS / "colors_and_type.css"))
-    ap.add_argument("--runtime-colours", default="palette", choices=["palette", "rgb255", "percent"])
+    ap.add_argument("--runtime-colours", default="rgb255", choices=["rgb255", "palette"])
     args = ap.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,9}", args.prefix):
         print("--prefix: 1-10 letters, digits or underscores, starting with a letter", file=sys.stderr)
