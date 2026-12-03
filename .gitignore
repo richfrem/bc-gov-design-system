@@ -22,3 +22,5 @@ apm_modules/
 .codex/
 .gemini/
 .github/agents/
+__pycache__/
+*.pyc
