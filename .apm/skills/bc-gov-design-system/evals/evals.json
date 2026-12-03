@@ -241,5 +241,29 @@
     "should_trigger": true,
     "prompt": "Apply BC Gov design tokens to a SharePoint modern text web part HTML fragment.",
     "expected_behavior": "Route text web part fragments to SharePoint mode, not the React component package."
+  },
+  {
+    "id": "oracle-forms-1",
+    "mode": "oracle-forms",
+    "should_trigger": true,
+    "prompt": "Make our Oracle Forms 14c screens follow the BC Gov design system colours and BC Sans."
+  },
+  {
+    "id": "oracle-forms-2",
+    "mode": "oracle-forms",
+    "should_trigger": true,
+    "prompt": "Generate an Oracle Forms object library with BC Government visual attributes and property classes."
+  },
+  {
+    "id": "oracle-forms-3",
+    "mode": "oracle-forms",
+    "should_trigger": true,
+    "prompt": "Install the BC Sans font on my Mac so the Forms Java client can use it."
+  },
+  {
+    "id": "oracle-forms-neg-1",
+    "mode": "oracle-forms",
+    "should_trigger": false,
+    "prompt": "Compile this Oracle Forms .fmb against the dev database with frmcmp_batch."
   }
 ]

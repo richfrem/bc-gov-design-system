@@ -1,6 +1,6 @@
 # BC Government Design System skill
 
-An [APM](https://github.com/microsoft/apm) package exposing the official B.C. Government Design System (tokens v5, BC Sans, component patterns, WCAG 2.1 AA rules) as one agent skill, `bc-gov-design-system`, with five modes: `core` (HTML/CSS), `react`, `blazor`, `pptx` and `sharepoint`.
+An [APM](https://github.com/microsoft/apm) package exposing the official B.C. Government Design System (tokens v5, BC Sans, component patterns, WCAG 2.1 AA rules) as one agent skill, `bc-gov-design-system`, with six modes: `core` (HTML/CSS), `react`, `blazor`, `pptx`, `sharepoint` and `oracle-forms`.
 
 **Currency:** based on the upstream B.C. Design System as of 2026-10-25: `@bcgov/design-system-react-components` 0.8.1, `@bcgov/design-tokens` 5.0.0 (upstream commit `020bd78`). See [upstream-sources.md](.apm/skills/bc-gov-design-system/references/upstream-sources.md) for sources and the refresh procedure.
 
@@ -10,7 +10,7 @@ An [APM](https://github.com/microsoft/apm) package exposing the official B.C. Go
 apm.yml                                  package manifest
 .apm/skills/bc-gov-design-system/
   SKILL.md                               router (picks the mode)
-  references/modes/{core,react,blazor,pptx,sharepoint}.md
+  references/modes/{core,react,blazor,pptx,sharepoint,oracle-forms}.md
   references/                            component guidance, retrofit workflow and acceptance-criteria/
   assets/                                colors_and_type.css, BC Sans fonts, logo, generate.js, examples/ (UI kit, previews)
   scripts/                               static and optional browser verification
