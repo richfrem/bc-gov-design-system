@@ -151,9 +151,15 @@ def contrast(a: str, b: str) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
+# Type scale for desktop clients: --base-size sets the body size in points and every role scales with it
+# (the web body, 16px, is 12 pt, which looks large in the Java client; 10 pt suits dense Forms screens).
+FONT_SCALE = 1.0
+MIN_POINTS = 8
+
+
 def px_to_forms_size(px: str) -> int:
-    """CSS px to Forms FontSize (hundredths of a point; 1px = 0.75pt)."""
-    return int(round(float(px.rstrip("px")) * 0.75)) * 100
+    """CSS px to Forms FontSize (hundredths of a point; 1px = 0.75pt), scaled by --base-size."""
+    return max(MIN_POINTS, int(round(float(px.rstrip("px")) * 0.75 * FONT_SCALE))) * 100
 
 
 def _attr(text: str) -> str:
@@ -253,7 +259,7 @@ PACKAGE BODY {p}_theme IS
     SET_ITEM_PROPERTY(p_item, BACKGROUND_COLOR, colour_spec(v_bg));
     SET_ITEM_PROPERTY(p_item, FOREGROUND_COLOR, colour_spec(v_fg));
     SET_ITEM_PROPERTY(p_item, FONT_NAME, c_font);
-    SET_ITEM_PROPERTY(p_item, FONT_SIZE, v_size / 100);
+    SET_ITEM_PROPERTY(p_item, FONT_SIZE, v_size);  -- hundredths of a point, like FontSize in XML (1200 = 12 pt)
     IF v_bold THEN
       SET_ITEM_PROPERTY(p_item, FONT_WEIGHT, FONT_BOLD);
     ELSE
@@ -310,12 +316,20 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--prefix", default="BCDS")
     ap.add_argument("--css", default=str(ASSETS / "colors_and_type.css"))
     ap.add_argument("--runtime-colours", default="rgb255", choices=["rgb255", "palette"])
+    ap.add_argument("--base-size", type=float, default=None,
+                    help="Body text size in points (default: the web body size, 12 pt); other roles scale with it")
     args = ap.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,9}", args.prefix):
         print("--prefix: 1-10 letters, digits or underscores, starting with a letter", file=sys.stderr)
         return 2
     prefix = args.prefix.upper()
     tokens = parse_tokens(Path(args.css).read_text(encoding="utf-8"))
+    global FONT_SCALE
+    if args.base_size is not None:
+        if not 8 <= args.base_size <= 16:
+            print("--base-size: 8 to 16 points", file=sys.stderr)
+            return 2
+        FONT_SCALE = args.base_size / (float(tokens["text-body"].rstrip("px")) * 0.75)
     needed = {t for role in ROLES.values() for t in role[:3]}
     missing = sorted(needed - tokens.keys())
     if missing:
