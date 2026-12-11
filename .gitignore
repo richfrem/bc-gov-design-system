@@ -24,3 +24,5 @@ apm_modules/
 .github/agents/
 __pycache__/
 *.pyc
+.DS_Store
+context/events.jsonl
