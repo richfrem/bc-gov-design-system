@@ -1,6 +1,8 @@
-# BC Government Design System skill
+# Unofficial BC Government Design System agent skill
 
-An [APM](https://github.com/microsoft/apm) package exposing the official B.C. Government Design System (tokens v5, BC Sans, component patterns, WCAG 2.1 AA rules) as one agent skill, `bc-gov-design-system`, with six modes: `core` (HTML/CSS), `react`, `blazor`, `pptx`, `sharepoint` and `oracle-forms`.
+This is my personal project, not an official B.C. Government repository or product. I built it to make guidance from the B.C. Government Design System accessible to agentic coding tools as a reusable skill.
+
+The skill lives at [`.apm/skills/bc-gov-design-system`](.apm/skills/bc-gov-design-system/). It packages and adapts design-system guidance—including tokens, BC Sans, component patterns and accessibility practices—as one [APM](https://github.com/microsoft/apm) skill with six modes: `core` (HTML/CSS), `react`, `blazor`, `pptx`, `sharepoint` and `oracle-forms`. It is independent of, and is not affiliated with or endorsed by, the Province of British Columbia.
 
 **Currency:** based on the upstream B.C. Design System as of 2026-10-25: `@bcgov/design-system-react-components` 0.8.1, `@bcgov/design-tokens` 5.0.0 (upstream commit `020bd78`). See [upstream-sources.md](.apm/skills/bc-gov-design-system/references/upstream-sources.md) for sources and the refresh procedure.
 
@@ -50,8 +52,8 @@ Use the bc-gov-design-system skill to build a permit application form.
 
 ## Upstream
 
-This independent package incorporates and adapts material from the [B.C. Government Design System](https://github.com/bcgov/design-system), maintained by the Province of British Columbia. The bundled generated design tokens are copied from upstream; the curated token aliases, component guidance, examples and supporting material adapt upstream material. The package does not require an upstream repository checkout to install; React-mode consumers install the referenced upstream React components and BC Sans packages in their own project.
+This personal project incorporates and adapts material from the [B.C. Government Design System](https://github.com/bcgov/design-system), maintained by the Province of British Columbia. The bundled generated design tokens are copied from upstream; the curated token aliases, component guidance, examples and supporting material adapt upstream material. The package does not require an upstream repository checkout to install; React-mode consumers install the referenced upstream React components and BC Sans packages in their own project.
 
 ## License and attribution
 
-This repository's code is offered under the [Apache License 2.0](LICENSE). Upstream design-system content is subject to the [Creative Commons Attribution 4.0 International license](LICENSE_CONTENT); see the [upstream repository](https://github.com/bcgov/design-system) for its original material and notices. This package adapts upstream guidance and examples and retains the upstream generated token file. BC Sans is © Province of British Columbia; see the [bundled font license](.apm/skills/bc-gov-design-system/assets/fonts/LICENSE). Government logos and trademarks may be subject to separate restrictions. No government endorsement is implied.
+This repository's code is offered under the [Apache License 2.0](LICENSE). Upstream design-system content is subject to the [Creative Commons Attribution 4.0 International license](LICENSE_CONTENT); see the [upstream repository](https://github.com/bcgov/design-system) for its original material and notices. This package adapts upstream guidance and examples and retains the upstream generated token file. BC Sans is © Province of British Columbia; see the [bundled font license](.apm/skills/bc-gov-design-system/assets/fonts/LICENSE). Government logos and trademarks may be subject to separate restrictions. This is an independent personal project; it is not an official B.C. Government product, and no government affiliation or endorsement is implied.
