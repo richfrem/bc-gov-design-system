@@ -2,16 +2,16 @@
 
 ## Overview
 
-APM package that ships one skill, `bc-gov-design-system`, for building B.C. Government UI and decks. Layout and modes: [architecture.md](architecture.md). Install: [INSTALL.md](INSTALL.md). `CLAUDE.md` only bridges to this file.
+APM package that ships one skill, `applying-bc-design-system`, for building B.C. Government UI and decks. Layout and modes: [architecture.md](architecture.md). Install: [INSTALL.md](INSTALL.md). `CLAUDE.md` only bridges to this file.
 
 ## Layout
 
-- Package manifest: `apm.yml`. Skill: `.apm/skills/bc-gov-design-system/` (router `SKILL.md`, `references/`, `scripts/`, `tests/`, `evals/`).
+- Package manifest: `apm.yml`. Skill: `.apm/skills/applying-bc-design-system/` (router `SKILL.md`, `references/`, `scripts/`, `tests/`, `evals/`).
 
 ## Core Commands
 
 - Validate the package: `python3 <path-to-packaging-with-apm>/scripts/validate_apm_package.py --path .`
-- Audit the skill: `python3 <path-to-authoring-skills>/scripts/audit_skill.py .apm/skills/bc-gov-design-system --mode source` (and `--mode installed`).
+- Audit the skill: `python3 <path-to-authoring-skills>/scripts/audit_skill.py .apm/skills/applying-bc-design-system --mode source` (and `--mode installed`).
 - Test an install (from the clone; global installs need an absolute path): `apm install "$PWD" --global --target claude,copilot,codex,agy` (add `--parallel-downloads 0` on Windows).
 
 ## Rules

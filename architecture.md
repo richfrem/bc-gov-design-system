@@ -8,7 +8,7 @@ accessibility/content requirements, and approved visual assets.
 ## Structure
 
 ```text
-.apm/skills/bc-gov-design-system/
+.apm/skills/applying-bc-design-system/
 ├── SKILL.md
 ├── references/
 │   ├── modes/
