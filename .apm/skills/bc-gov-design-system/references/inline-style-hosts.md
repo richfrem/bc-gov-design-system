@@ -1,51 +1,30 @@
-# Applying BC design tokens where CSS variables are unavailable
+# Applying official tokens in inline-only hosts
 
-Hosts such as SharePoint Online text web parts, CMS rich-text fields and email strip `<style>` blocks and cannot resolve `var(--token)`. Inline the resolved token values instead.
+SharePoint text web parts and some CMS/email hosts cannot load `<style>` or
+resolve CSS custom properties. Do not copy a checked-in palette into this skill.
 
-## Verify against source, do not guess
+## Deterministic transformation
 
-Clone the design system into a gitignored folder of the consuming repo (for example `temp/repos/design-system`, with `temp/` in `.gitignore`):
+1. Resolve `design-tokens-css` and the relevant official component CSS with
+   `scripts/source_resolver.py`.
+2. Record package versions and source paths in the change or generated report.
+3. Parse the required `var(--token)` references from the official component CSS.
+4. Resolve each variable from the authoritative token CSS.
+5. Inline the resolved value into the host representation.
+6. Preserve semantics, links, image placement, alt text, and host structure.
+7. Repeat the transform on the output and prove it is idempotent.
 
-```
-git clone https://github.com/bcgov/design-system temp/repos/design-system
-```
+If a token or component CSS is unavailable, stop and identify the missing
+package/file. Do not substitute a remembered hex value.
 
-- Component CSS: `packages/react-components/src/components/<Component>/<Component>.css`
-- Resolved token values: `packages/design-tokens/build/css/variables.css`
+## SharePoint boundary
 
-Read the component CSS, then resolve each `var(--x)` in `variables.css`.
+Inline output is "BC design tokens applied", not "design-system compliant".
+Re-run the transformation whenever the installed token or component version
+changes. A hosted fragment cannot provide BC Sans, persistent headers, or a
+site-wide footer by itself; those require separately approved host capabilities.
 
-## Resolved values (design-tokens build, checked 2026)
+## Human review
 
-| Purpose | Value |
-|---|---|
-| Padding medium / large | `1rem` / `1.5rem` |
-| Margin small / medium | `0.5rem` / `1rem` |
-| Border radius medium | `4px` |
-| Border width medium / large | `1px` / `4px` |
-| Body font | `400 1rem/1.688rem 'BC Sans'` |
-| Bold large body | `700 1.125rem/1.913rem 'BC Sans'` |
-| Text primary / secondary | `#2D2D2D` / `#474543` |
-| Link | `#255A90`, underlined |
-| Primary blue | `#013366` |
-
-## Alert (status)
-
-Full 1px border, 4px radius, padding `1rem 1.5rem`.
-
-| Variant | Background | Border |
-|---|---|---|
-| Info | `#F7F9FC` | `#053662` |
-| Success | `#F6FFF8` | `#42814A` |
-| Warning | `#FEF1D8` | `#F8BB47` |
-| Danger | `#F4E1E2` | `#CE3E39` |
-
-## Callout (neutral highlight)
-
-Light grey (default) `#FAF9F8`; background pairs with a 4px `#013366` left border, radius `4px 0 0 4px`, padding `1rem 1.5rem`, title bold, description `#474543`. Dark themes use a gold left border and inverted text; see `Callout.css`.
-
-## Rules
-
-- Prefer a callout for neutral supporting content and an alert for status messages; do not use a thin black border box.
-- Use `<div>` children inside the container, not `<p>`, so the host does not add empty paragraphs or extra margin.
-- Report "BC design tokens applied", never "design-system compliant"; inlined values cannot track token updates, so re-check against `variables.css` when the tokens version changes.
+Check text, links, status meaning, contrast, keyboard behavior, responsive
+overflow, host sanitization, and the rendered result.

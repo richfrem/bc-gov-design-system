@@ -1,29 +1,54 @@
 # BC Sans for desktop programs
 
-The bundled fonts (`assets/fonts/BCSans-*.woff`, `.woff2`) are web fonts. Desktop programs, including Java clients such as the Oracle Forms Standalone Launcher and office apps, need TrueType or OpenType fonts installed in the operating system.
+Web modes use `@bcgov/bc-sans`. Desktop programs may need an approved TTF/OTF
+source or a conversion from the package's WOFF 1.0 font.
 
-## Install
+## Resolve and inspect
 
 ```bash
-python3 scripts/install_bc_sans_desktop.py --install     # convert and install for the current user
-python3 scripts/install_bc_sans_desktop.py --check       # list installed BC Sans files
-python3 scripts/install_bc_sans_desktop.py --uninstall   # remove them
-python3 scripts/install_bc_sans_desktop.py --out DIR     # convert only (to deploy by other means)
+python scripts/install_bc_sans_desktop.py \
+  --project-root <consumer-root> \
+  --out <output-folder>
 ```
 
-- Converts the six WOFF 1.0 files (Regular, Italic, Bold, Bold Italic, Light, Light Italic) to `.ttf`. WOFF 1.0 is zlib-compressed font tables, so only the Python standard library is needed; WOFF 2 is not read.
-- Installs for the current user only, without administrator rights: macOS `~/Library/Fonts`, Linux `~/.local/share/fonts` (then `fc-cache`), Windows `%LOCALAPPDATA%\Microsoft\Windows\Fonts`. On Windows, a per-user font may also need registering by opening it once; use the operating system's installer for all users.
-- The font family name inside the files is `BC Sans`, the name to use in programs (`FontName="BC Sans"` in Oracle Forms).
-- Restart programs afterwards: Java reads the font list when it starts.
+The installer first resolves `@bcgov/bc-sans` from the consumer. It also accepts
+one or more explicit `--source <file-or-directory>` paths. Prefer distributed
+TTF/OTF when present. WOFF 1.0 is converted with the standard library; WOFF2 is
+not automatically converted.
 
-Verified on macOS (2026-12-02): conversion of all six files (`file` reports TrueType, family BC Sans) and installation to `~/Library/Fonts`.
+The script prints every source, copy/conversion, output, and license path. It
+fails when no desktop-compatible font is available.
 
-## Licence
+## Installation
 
-BC Sans is under the Apache License 2.0 (`assets/fonts/LICENSE`); converting the format is a permitted modification. Keep the licence with any copy you distribute.
+`--install` explicitly writes to the current user's font directory. It never
+installs system-wide and records an ownership manifest. `--uninstall` removes
+only names recorded by that manifest.
 
-## When a program still shows another font
+```bash
+python scripts/install_bc_sans_desktop.py --project-root <root> --install
+python scripts/install_bc_sans_desktop.py --check
+python scripts/install_bc_sans_desktop.py --uninstall
+```
 
-- It was running when the font was installed: restart it.
-- It runs as another user or on another computer (for example a server that renders for a thin client): install the font there.
-- The program needs an exact style name: use `BC Sans` with the program's bold or italic setting rather than `BC Sans Bold`.
+The host application must be restarted. Validate that the font reports as
+`BC Sans`; Java and desktop clients use that family name.
+
+## Platforms
+
+- Conversion and `--check` use Python standard-library code.
+- Windows per-user path: `%LOCALAPPDATA%\Microsoft\Windows\Fonts`
+- macOS per-user path: `~/Library/Fonts`
+- Linux per-user path: `~/.local/share/fonts`; `fc-cache` is attempted only if available.
+
+This refactor validates conversion/check behavior with fixtures and official
+archived font sources. It does not claim automated installation testing on
+every operating system.
+
+## Licensing
+
+Preserve the license shipped with the authoritative font package/source. The
+previous skill's Apache 2.0 claim for BC Sans was incorrect: official archived
+font metadata/license evidence uses SIL Open Font License 1.1. The refactored
+skill does not redistribute font binaries or a replacement license; the
+installer copies the resolved package license when available.

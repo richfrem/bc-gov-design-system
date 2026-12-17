@@ -6,8 +6,7 @@ APM package that ships one skill, `bc-gov-design-system`, for building B.C. Gove
 
 ## Layout
 
-- Package manifest: `apm.yml`. Skill: `.apm/skills/bc-gov-design-system/` (router `SKILL.md`, `references/modes/`, `assets/`, `evals/`).
-- Skill: `.apm/skills/bc-gov-design-system/` (router `SKILL.md`, `references/modes/`, `assets/` including `examples/`, `evals/`).
+- Package manifest: `apm.yml`. Skill: `.apm/skills/bc-gov-design-system/` (router `SKILL.md`, `references/`, `scripts/`, `tests/`, `evals/`).
 
 ## Core Commands
 
@@ -17,11 +16,13 @@ APM package that ships one skill, `bc-gov-design-system`, for building B.C. Gove
 
 ## Rules
 
-- NEVER create symlinks; the skill must be self-contained.
+- NEVER create symlinks.
 - NEVER edit deployed copies under `.agents/`, `.claude/`, `.codex/` or `.gemini/`; edit `.apm/` and reinstall.
 - Keep `SKILL.md` at 100 lines or fewer; put detail in `references/` and link it directly from `SKILL.md`.
 - Keep `evals/evals.json` a root array with `should_trigger` booleans.
-- Design rules in every mode: BC Sans only, tokens from `assets/colors_and_type.css`, navy `#013366`, visible focus ring, WCAG 2.1 AA, sentence case, PNG logo only.
+- Resolve authoritative design tokens, fonts, React APIs, docs, and visual assets from the active official checkout or the consuming project's installed `@bcgov/*` packages; do not vendor upstream assets or token values.
+- Follow the consuming project's existing `AGENTS.md`; discover official `AGENTS.example.md` and package-specific `AGENTS.md` files rather than copying or overriding them.
+- Use WCAG 2.2 Level AA, Grade 8 plain language, human review, and Flesch-Kincaid checks.
 - Report inlined-token output as "BC design tokens applied", never "design-system compliant".
 - Keep consumer-project rules (division headers, link maps, publish commands) out of this package.
 - NEVER commit to `main`, push, or force-push without an explicit user instruction.
