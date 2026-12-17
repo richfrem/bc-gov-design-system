@@ -27,6 +27,7 @@ package is installed by this skill.
 | `@bcgov/design-tokens` | every token adapter | Consumer or official checkout |
 | `@bcgov/design-system-react-components` | React mode | Consumer or official checkout |
 | `pptxgenjs` | `generate_pptx.js` | Required only when generating PPTX |
+| `sharp` | `generate_pptx.js` | Required only when an SVG logo must be rasterized |
 | `playwright` | `verify_render.mjs` | Required for rendered checks |
 | `@axe-core/playwright` | `verify_render.mjs` | Optional; warns when axe checks are unavailable |
 
