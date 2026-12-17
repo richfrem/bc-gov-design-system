@@ -120,7 +120,7 @@ def collect_text_files(target: Path, log: IssueLog) -> dict[Path, str]:
             texts[path] = path.read_text(encoding="utf-8")
         except (UnicodeError, OSError) as exc:
             log.add(path, "", 0, f"Cannot read text: {exc}")
-    if not paths:
+    if not paths and not collect_pptx_files(target):
         log.add(target, "", 0, "No supported source files found")
     return texts
 
@@ -360,8 +360,12 @@ def check_pptx(args: argparse.Namespace, texts: dict[Path, str], log: IssueLog) 
                                     normalized.pop()
                                 elif part != ".":
                                     normalized.append(part)
-                            if "/".join(normalized) not in archive.namelist():
+                            resolved_media = "/".join(normalized)
+                            if resolved_media not in archive.namelist():
                                 log.add(deck, "", 0, f"Missing slide image target {target}")
+                            elif target.lower().endswith(".png"):
+                                if not archive.read(resolved_media).startswith(b"\x89PNG\r\n\x1a\n"):
+                                    log.add(deck, "", 0, f"Invalid PNG image target {target}")
         except (OSError, zipfile.BadZipFile) as exc:
             log.add(deck, "", 0, f"Cannot read PowerPoint file: {exc}")
             continue

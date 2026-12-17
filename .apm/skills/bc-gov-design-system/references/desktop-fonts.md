@@ -19,6 +19,12 @@ not automatically converted.
 The script prints every source, copy/conversion, output, and license path. It
 fails when no desktop-compatible font is available.
 
+Before `--install`, every destination filename is preflighted. A different
+existing font causes the whole installation to fail before any copy. An
+identical pre-existing font is reused without taking ownership. The ownership
+manifest records only files copied by this installer, with SHA-256 hashes.
+Uninstall verifies the current hash and preserves changed or pre-existing files.
+
 ## Installation
 
 `--install` explicitly writes to the current user's font directory. It never

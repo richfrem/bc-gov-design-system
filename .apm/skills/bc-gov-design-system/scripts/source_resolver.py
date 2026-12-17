@@ -81,13 +81,20 @@ def detect_official_root(start: Path) -> Optional[Path]:
     return None
 
 
-def find_consumer_instructions(project_root: Path) -> Optional[Path]:
+def find_consumer_instructions(
+    project_root: Path,
+    official_root: Optional[Path] = None,
+) -> Optional[Path]:
     """Find the existing consumer AGENTS.md without creating or overwriting one."""
     current = project_root.resolve()
     for candidate in (current, *current.parents):
+        if official_root and current == official_root and candidate.parent == official_root.parent:
+            break
         instructions = candidate / "AGENTS.md"
         if instructions.is_file():
             return instructions
+        if official_root and candidate == official_root:
+            break
     return None
 
 
@@ -240,7 +247,7 @@ class SourceResolver:
     def resolve(self, key: str) -> Resource:
         """Resolve a stable logical resource key."""
         if key == "consumer-instructions":
-            path = find_consumer_instructions(self.project_root)
+            path = find_consumer_instructions(self.project_root, self.official_root)
             if not path:
                 raise ResolutionError(
                     f"No consumer AGENTS.md was found from {self.project_root}. "

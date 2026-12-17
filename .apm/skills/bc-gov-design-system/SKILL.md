@@ -75,5 +75,6 @@ Complete the relevant checklist: [HTML](references/acceptance-criteria/html.md),
 
 [Sources](references/upstream-sources.md) • [Dependencies](references/dependencies.md) •
 [Desktop fonts](references/desktop-fonts.md) •
+[PowerPoint validation](references/powerpoint-validation.md) •
 [Inline hosts](references/inline-style-hosts.md) • [Retrofit](references/retrofit-workflow.md) •
 [Reconciliation](references/reconciliation-report.md)

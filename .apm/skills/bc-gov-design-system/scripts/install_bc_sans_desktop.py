@@ -5,13 +5,15 @@ Inputs: consumer node_modules, explicit `--source` paths, and the target user
 font directory. Dependencies: Python stdlib plus `source_resolver.py`; optional
 `fc-cache` on Linux. No system-wide install is performed.
 Usage: python install_bc_sans_desktop.py --project-root <root> --out <dir>
-Index: user_font_dir, woff_to_sfnt, source_files, prepare_fonts, installed_fonts,
+Index: user_font_dir, woff_to_sfnt, source_files, prepare_fonts, sha256_file,
+load_ownership_manifest, plan_installation, install_prepared, installed_fonts,
 check, uninstall, main.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -155,6 +157,106 @@ def prepare_fonts(files: list[Path], output: Path) -> list[Path]:
     return prepared
 
 
+def sha256_file(path: Path) -> str:
+    """Compute a file's SHA-256 digest without loading it entirely into memory."""
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def load_ownership_manifest(destination: Path) -> dict[str, str]:
+    """Load hash-verified ownership records; legacy name-only entries are unsafe."""
+    manifest = destination / MANIFEST_NAME
+    if not manifest.is_file():
+        return {}
+    try:
+        payload = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ResolutionError(f"Cannot read installer manifest {manifest}: {exc}") from exc
+    records = payload.get("files", [])
+    if not isinstance(records, list):
+        raise ResolutionError(f"Installer manifest has invalid files data: {manifest}")
+    ownership: dict[str, str] = {}
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        name = record.get("name")
+        digest = record.get("sha256")
+        if isinstance(name, str) and isinstance(digest, str):
+            ownership[Path(name).name] = digest
+    if not ownership and payload.get("installed"):
+        raise ResolutionError(
+            f"{manifest} uses a legacy name-only ownership format. Refusing to overwrite "
+            "or uninstall files without hash evidence; remove or migrate the manifest explicitly."
+        )
+    return ownership
+
+
+def plan_installation(prepared: list[Path], destination: Path) -> tuple[list[Path], dict[str, str], list[str]]:
+    """Preflight all fonts and fail before any copy when a filename would be overwritten."""
+    owned = load_ownership_manifest(destination)
+    to_copy: list[Path] = []
+    conflicts: list[str] = []
+    preserved = dict(owned)
+    for source in prepared:
+        target = destination / source.name
+        source_hash = sha256_file(source)
+        if not target.exists():
+            to_copy.append(source)
+            preserved[source.name] = source_hash
+            continue
+        existing_hash = sha256_file(target)
+        if source_hash == existing_hash:
+            if source.name in owned and owned[source.name] == existing_hash:
+                print(f"KEEP  owned {target}")
+            else:
+                preserved.pop(source.name, None)
+                print(f"REUSE pre-existing identical {target}; not claiming ownership")
+            continue
+        conflicts.append(f"{target} (existing {existing_hash}, candidate {source_hash})")
+    if conflicts:
+        raise ResolutionError(
+            "Refusing to overwrite existing BC Sans files:\n  - " + "\n  - ".join(conflicts)
+        )
+    return to_copy, preserved, conflicts
+
+
+def install_prepared(
+    prepared: list[Path],
+    destination: Path,
+    provenance: str,
+) -> list[str]:
+    """Copy only missing files and write an ownership manifest containing owned files only."""
+    to_copy, ownership, _conflicts = plan_installation(prepared, destination)
+    installed_now: list[Path] = []
+    try:
+        destination.mkdir(parents=True, exist_ok=True)
+        for source in to_copy:
+            target = destination / source.name
+            shutil.copy2(source, target)
+            installed_now.append(target)
+            print(f"OK    installed {target}")
+        records = [
+            {"name": name, "sha256": digest}
+            for name, digest in sorted(ownership.items())
+            if (destination / name).is_file()
+            and sha256_file(destination / name) == digest
+        ]
+        manifest = destination / MANIFEST_NAME
+        manifest.write_text(
+            json.dumps({"source": provenance, "files": records}, indent=2),
+            encoding="utf-8",
+        )
+        return [record["name"] for record in records]
+    except Exception:
+        for path in installed_now:
+            if path.is_file():
+                path.unlink()
+        raise
+
+
 def installed_fonts(dest: Path) -> list[Path]:
     """List BC Sans desktop font candidates in one per-user directory."""
     if not dest.exists():
@@ -188,15 +290,20 @@ def uninstall(dest: Path) -> int:
         )
         return 0
     try:
-        names = json.loads(manifest.read_text(encoding="utf-8")).get("installed", [])
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"FAIL  Cannot read installer manifest {manifest}: {exc}", file=sys.stderr)
+        owned = load_ownership_manifest(dest)
+    except ResolutionError as exc:
+        print(f"FAIL  {exc}", file=sys.stderr)
         return 1
-    for name in names:
+    for name, expected_hash in owned.items():
         path = dest / Path(name).name
-        if path.is_file():
+        if path.is_file() and sha256_file(path) == expected_hash:
             path.unlink()
             print(f"OK    removed {path}")
+        elif path.exists():
+            print(
+                f"KEEP  {path} changed after installation; refusing to remove it",
+                file=sys.stderr,
+            )
     manifest.unlink()
     print("INFO  removed files recorded by this installer only")
     return 0
@@ -247,17 +354,7 @@ def main(argv: Optional[list[str]] = None) -> int:
                 print(f"OK    copied license -> {license_target}")
 
         if args.install:
-            destination.mkdir(parents=True, exist_ok=True)
-            installed = []
-            for source in prepared:
-                target = destination / source.name
-                shutil.copy2(source, target)
-                installed.append(target.name)
-                print(f"OK    installed {target}")
-            (destination / MANIFEST_NAME).write_text(
-                json.dumps({"source": provenance, "installed": installed}, indent=2),
-                encoding="utf-8",
-            )
+            install_prepared(prepared, destination, provenance)
             if platform.system() == "Linux" and shutil.which("fc-cache"):
                 result = os.spawnvp(os.P_WAIT, "fc-cache", ["fc-cache", "-f"])
                 if result != 0:

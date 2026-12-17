@@ -2,14 +2,16 @@
  * Purpose: generate a PowerPoint adapter from authoritative B.C. tokens.
  * Inputs: consumer project root, @bcgov/design-tokens, approved `--logo`, and
  * consumer-installed `pptxgenjs`; Python 3 and source_resolver.py are required.
+ * SVG logos additionally require consumer-installed `sharp`.
  * Usage: node scripts/generate_pptx.js --project-root <root> --logo <path>
- *        --output <deck.pptx>.
+ *        --output <deck.pptx> [--allow-stale-build].
  * Index: option, pptxColor, mkShadow, twoPanel, iconCircle, footerRule.
  * Tokens and visual assets are never bundled in the skill.
  */
 
 const pptxgen = require("pptxgenjs");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
 
@@ -25,11 +27,15 @@ function option(name) {
 }
 
 const projectRoot = path.resolve(option("--project-root") || process.cwd());
+const outputPath = option("--output") || "output.pptx";
+const allowStaleBuild = process.argv.includes("--allow-stale-build");
 const resolverPath = path.join(__dirname, "source_resolver.py");
 const python = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
-const resolved = JSON.parse(execFileSync(python, [
-  resolverPath, "--project-root", projectRoot, "--strict-generation", "--tokens-json"
-], { encoding: "utf8" }));
+const resolverArgs = [resolverPath, "--project-root", projectRoot];
+if (!allowStaleBuild) resolverArgs.push("--strict-generation");
+resolverArgs.push("--tokens-json");
+const resolved = JSON.parse(execFileSync(python, resolverArgs, { encoding: "utf8" }));
+if (resolved.provenance.description) console.warn(resolved.provenance.description);
 const tokens = resolved.tokens;
 /**
  * Convert an authoritative hex token to the format required by pptxgenjs.
@@ -89,6 +95,28 @@ if (!logo) {
 if (!fs.existsSync(logo)) {
   console.error(`Logo source does not exist: ${logo}`);
   process.exit(2);
+}
+
+let temporaryLogoDirectory;
+if (path.extname(logo).toLowerCase() === ".svg") {
+  temporaryLogoDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "bcds-pptx-logo-"));
+  const rasterLogo = path.join(temporaryLogoDirectory, "approved-logo.png");
+  try {
+    execFileSync(process.execPath, [
+      "-e",
+      "require('sharp')(process.argv[1]).png().toFile(process.argv[2]).catch(error => { console.error(error.message); process.exit(1); });",
+      path.resolve(logo),
+      rasterLogo,
+    ], { stdio: "inherit" });
+  } catch {
+    fs.rmSync(temporaryLogoDirectory, { recursive: true, force: true });
+    console.error(
+      "SVG logo rasterization requires consumer-installed sharp. " +
+      "Install sharp in the consuming project or pass an approved PNG logo."
+    );
+    process.exit(2);
+  }
+  logo = rasterLogo;
 }
 
 const FONT = "BC Sans";
@@ -574,7 +602,14 @@ const fictionNotice = "Fictional reference content - replace and verify before u
 }
 
 // ─── Write file ───────────────────────────────────────────────────────────────
-const outputPath = option("--output") || "output.pptx";
+fs.mkdirSync(path.dirname(path.resolve(outputPath)), { recursive: true });
 pres.writeFile({ fileName: outputPath })
-  .then(() => console.log(`✓ ${outputPath} written`))
-  .catch(err => { console.error("Error:", err); process.exit(1); });
+  .then(() => {
+    console.log(`✓ ${outputPath} written`);
+    if (temporaryLogoDirectory) fs.rmSync(temporaryLogoDirectory, { recursive: true, force: true });
+  })
+  .catch(err => {
+    console.error("Error:", err);
+    if (temporaryLogoDirectory) fs.rmSync(temporaryLogoDirectory, { recursive: true, force: true });
+    process.exit(1);
+  });
