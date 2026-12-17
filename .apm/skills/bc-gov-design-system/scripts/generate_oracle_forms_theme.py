@@ -5,7 +5,7 @@ Purpose: generate Oracle Forms XML, PL/SQL, and a contrast map from official
 directory, prefix, palette mode, and optional body size. Dependencies: Python
 stdlib plus `source_resolver.py`; Oracle compilation happens outside this tool.
 Usage: python generate_oracle_forms_theme.py --project-root <root> --out <dir>
-Index: resolve_token_source, normalize_legacy_names, hex_rgb, _lab, palette,
+Index: resolve_token_source, normalize_legacy_names, validate_generated_text, hex_rgb, _lab, palette,
 nearest_palette, _luminance, contrast, nearest_palette_with_contrast,
 length_px, forms_size, _attr, build_olb, build_pld, build_mapping, main.
 """
@@ -16,6 +16,7 @@ import argparse
 import math
 import re
 import sys
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 from typing import Optional
 
@@ -80,7 +81,7 @@ def resolve_token_source(
     if explicit_css:
         path = explicit_css.resolve()
         return normalize_legacy_names(load_css_tokens(path)), f"explicit source: {path}"
-    resource = SourceResolver(project_root, official_root).resolve("design-tokens-css")
+    resource = SourceResolver(project_root, official_root, strict_generation=True).resolve("design-tokens-css")
     provenance = f"{resource.environment}: {resource.path}"
     if resource.description:
         provenance += f" ({resource.description})"
@@ -93,6 +94,23 @@ def normalize_legacy_names(tokens: dict[str, str]) -> dict[str, str]:
         if legacy in normalized and official not in normalized:
             normalized[official] = normalized[legacy]
     return normalized
+
+
+def validate_generated_text(prefix: str, xml_text: str, pld_text: str) -> None:
+    """Validate generated XML structure and reject known-invalid PL/SQL expressions."""
+    try:
+        root = ElementTree.fromstring(xml_text)
+    except ElementTree.ParseError as exc:
+        raise ResolutionError(f"Generated object-library XML is invalid: {exc}") from exc
+    names = {element.attrib.get("Name") for element in root.iter() if element.attrib.get("Name")}
+    expected_roles = {f"{prefix}_VA_{role}" for role in ROLES}
+    missing_roles = sorted(expected_roles - names)
+    if missing_roles:
+        raise ResolutionError(f"Generated object library is missing roles: {', '.join(missing_roles)}")
+    if re.search(r"CASE\s+WHEN\s+v_bold", pld_text, re.I):
+        raise ResolutionError("Generated PL/SQL uses a BOOLEAN SQL CASE expression")
+    if "IF v_bold THEN" not in pld_text or "END IF;" not in pld_text:
+        raise ResolutionError("Generated PL/SQL lacks the explicit BOOLEAN font-weight branch")
 
 
 def hex_rgb(value: str) -> tuple[int, int, int]:
@@ -304,7 +322,11 @@ PACKAGE BODY {package}_theme IS
     SET_ITEM_PROPERTY(p_item, FOREGROUND_COLOR, colour_spec(v_fg));
     SET_ITEM_PROPERTY(p_item, FONT_NAME, c_font);
     SET_ITEM_PROPERTY(p_item, FONT_SIZE, v_size);
-    SET_ITEM_PROPERTY(p_item, FONT_WEIGHT, CASE WHEN v_bold THEN FONT_BOLD ELSE FONT_MEDIUM END);
+    IF v_bold THEN
+      SET_ITEM_PROPERTY(p_item, FONT_WEIGHT, FONT_BOLD);
+    ELSE
+      SET_ITEM_PROPERTY(p_item, FONT_WEIGHT, FONT_MEDIUM);
+    END IF;
   END;
 
   PROCEDURE apply_canvas(p_canvas IN VARCHAR2, p_role IN VARCHAR2 DEFAULT 'CANVAS') IS
@@ -415,6 +437,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         f"{stem}.pld": build_pld(prefix, tokens, colours, args.runtime_colours, scale, provenance),
         f"{stem}_mapping.md": build_mapping(prefix, tokens, colours, distances, provenance),
     }
+    validate_generated_text(prefix, files[f"{stem}_olb.xml"], files[f"{stem}.pld"])
     for filename, content in files.items():
         path = args.out / filename
         path.write_text(content, encoding="utf-8")

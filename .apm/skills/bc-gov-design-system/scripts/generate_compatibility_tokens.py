@@ -11,6 +11,7 @@ references only.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 from typing import Optional
@@ -40,8 +41,11 @@ ALIASES = {
     "lh-h5": "typography-line-heights-regular",
     "lh-h4": "typography-line-heights-sparse",
     "lh-h3": "typography-line-heights-xsparse",
-    "lh-h2": "typography-line-heights-xxsparse",
+    "lh-h2": "typography-line-heights-xsparse",
     "lh-h1": "typography-line-heights-xxsparse",
+    "lh-h6": "typography-line-heights-dense",
+    "lh-heading": None,
+    "lh-display": "typography-line-heights-auto",
     "color-brand-primary": "surface-color-primary-default",
     "color-brand-primary-hover": "surface-color-primary-hover",
     "color-brand-primary-pressed": "surface-color-primary-pressed",
@@ -74,26 +78,53 @@ ALIASES = {
     "color-warning": "support-border-color-warning",
     "color-warning-bg": "support-surface-color-warning",
     "color-warning-border": "support-border-color-warning",
-    "color-info": "support-border-color-info",
-    "color-info-bg": "support-surface-color-info",
-    "color-info-border": "support-border-color-info",
+    "color-info": "surface-color-border-active",
+    "color-info-bg": "theme-blue-20",
+    "color-info-border": "surface-color-border-active",
     "space-1": "layout-padding-xsmall",
     "space-2": "layout-padding-small",
-    "space-3": "layout-padding-medium",
-    "space-4": "layout-padding-large",
-    "space-5": "layout-padding-xlarge",
+    "space-3": "calc(var(--layout-padding-xsmall) + var(--layout-padding-small))",
+    "space-4": "layout-padding-medium",
+    "space-5": "layout-padding-large",
+    "space-6": "layout-padding-xlarge",
+    "space-7": "layout-margin-xxxlarge",
+    "space-8": "calc(2 * var(--layout-padding-xlarge))",
+    "space-9": "calc(var(--layout-margin-huge) + var(--layout-margin-xlarge))",
+    "space-10": "calc(2 * var(--layout-margin-xxxlarge))",
     "radius-sm": "layout-border-radius-medium",
-    "radius-md": "layout-border-radius-large",
+    "radius-md": "calc(2 * var(--layout-border-radius-medium))",
+    "radius-lg": "calc(4 * var(--layout-border-radius-large))",
+    "radius-full": "layout-border-radius-circular",
     "shadow-default": "surface-shadow-none",
     "shadow-sm": "surface-shadow-small",
     "shadow-md": "surface-shadow-medium",
     "shadow-lg": "surface-shadow-large",
+    "focus-ring": "0 0 0 2px var(--theme-gray-white), 0 0 0 4px var(--surface-color-border-active)",
+    "focus-ring-offset": "2px",
+}
+
+NOTES = {
+    "lh-heading": "Unsupported page-layout rule: 1.5 remains host CSS, not a token.",
+    "radius-full": "Equivalent pill semantics; official circular token is 9999px rather than legacy 999px.",
+    "space-8": "Derived from two official 2rem padding steps.",
+    "space-9": "Derived from official 3.5rem and 2rem margins (56px + 32px).",
+    "space-10": "Derived from two official 3rem margins.",
 }
 
 
 def generate(tokens: dict[str, str], provenance: str) -> str:
     """Build generated CSS aliases after checking every source token exists."""
-    missing = sorted(source for source in ALIASES.values() if source not in tokens)
+    referenced = {
+        source
+        for expression in ALIASES.values()
+        if expression
+        for source in re.findall(r"--([a-zA-Z0-9-]+)", expression)
+    } | {
+        expression
+        for expression in ALIASES.values()
+        if expression and "var(" not in expression and "calc(" not in expression and not expression.endswith("px")
+    }
+    missing = sorted(source for source in referenced if source not in tokens)
     if missing:
         raise ResolutionError(f"Cannot generate compatibility aliases; missing official tokens: {', '.join(missing)}")
     lines = [
@@ -102,10 +133,18 @@ def generate(tokens: dict[str, str], provenance: str) -> str:
         "",
         ":root {",
     ]
-    lines.extend(
-        f"  --{legacy}: var(--{source});"
-        for legacy, source in sorted(ALIASES.items())
-    )
+    for legacy, expression in sorted(ALIASES.items()):
+        if expression is None:
+            lines.append(f"  /* {legacy}: unsupported. {NOTES[legacy]} */")
+            continue
+        value = (
+            f"var(--{expression})"
+            if "var(" not in expression and "calc(" not in expression and not expression.endswith("px")
+            else expression
+        )
+        lines.append(f"  --{legacy}: {value};")
+        if legacy in NOTES:
+            lines.append(f"  /* compatibility note: {NOTES[legacy]} */")
     lines.append("}")
     return "\n".join(lines) + "\n"
 
@@ -123,7 +162,11 @@ def main(argv: Optional[list[str]] = None) -> int:
             path = args.css.resolve()
             provenance = f"explicit source: {path}"
         else:
-            resource = SourceResolver(args.project_root, args.official_root).resolve("design-tokens-css")
+            resource = SourceResolver(
+                args.project_root,
+                args.official_root,
+                strict_generation=True,
+            ).resolve("design-tokens-css")
             path = Path(resource.path)
             provenance = f"{resource.environment}: {path}"
             if resource.description:

@@ -12,7 +12,7 @@
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const supportedModes = new Set(["core", "react", "blazor", "sharepoint"]);
 
@@ -54,7 +54,8 @@ function parseArguments(argv) {
  */
 function resolveSourceProvenance(projectRoot) {
   const python = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
-  const resolver = resolve(import.meta.dirname, "source_resolver.py");
+  const scriptDirectory = resolve(fileURLToPath(new URL(".", import.meta.url)));
+  const resolver = resolve(scriptDirectory, "source_resolver.py");
   const output = execFileSync(
     python,
     [resolver, "--project-root", projectRoot, "--resource", "design-tokens-css"],
@@ -98,6 +99,8 @@ async function collectFocusState(page) {
  * @returns {Promise<object>} Render snapshot.
  */
 async function auditViewport(page, viewport, options, AxeBuilder, fail) {
+  let focusPassed = true;
+  let axePassed = true;
   await page.goto(options.url, { waitUntil: "networkidle" });
   const snapshot = await page.evaluate(() => {
     document.fonts.ready;
@@ -167,6 +170,7 @@ async function auditViewport(page, viewport, options, AxeBuilder, fail) {
     const outline = focus.width > 0 && focus.style !== "none";
     const shadow = focus.shadow && focus.shadow !== "none";
     if (!focus.visible || (!outline && !shadow)) {
+      focusPassed = false;
       fail(`${viewport.width}px: focus indicator on ${focus.tag} is missing`);
     }
   }
@@ -176,13 +180,30 @@ async function auditViewport(page, viewport, options, AxeBuilder, fail) {
       .withTags(["wcag2aa", "wcag21aa", "wcag22aa"])
       .analyze();
     for (const violation of results.violations) {
+      axePassed = false;
       fail(
         `${viewport.width}px: axe ${violation.id}: ${violation.help} ` +
         `(${violation.nodes.length} nodes)`,
       );
     }
   }
-  return snapshot;
+  return {
+    viewport: `${viewport.width}x${viewport.height}`,
+    font: snapshot.fonts && snapshot.faces.includes("loaded") ? "AUTOMATED_PASS" : "AUTOMATED_FAIL",
+    overflow: snapshot.overflow ? "AUTOMATED_FAIL" : "AUTOMATED_PASS",
+    focus: focusPassed ? "AUTOMATED_PASS" : "AUTOMATED_FAIL",
+    axe: AxeBuilder ? (axePassed ? "AUTOMATED_PASS" : "AUTOMATED_FAIL") : "NOT_TESTED",
+    manual: [
+      "Focus not obscured",
+      "Target size",
+      "Keyboard interaction",
+      "Accessible authentication when applicable",
+      "Dragging alternatives when applicable",
+      "Screen-reader behavior",
+      "Zoom and reflow",
+      "Content meaning and usability",
+    ],
+  };
 }
 
 /**
@@ -218,24 +239,32 @@ async function main(argv = process.argv.slice(2)) {
     console.error(`ERROR: ${message}`);
     failures += 1;
   };
-  const browser = await chromium.launch({ headless: true });
+  const reports = [];
+  let browser;
   try {
+    browser = await chromium.launch({ headless: true });
     for (const viewport of [
       { width: 1440, height: 900 },
       { width: 390, height: 844 },
     ]) {
       const page = await browser.newPage({ viewport });
-      await auditViewport(page, viewport, options, AxeBuilder, fail);
+      reports.push(await auditViewport(page, viewport, options, AxeBuilder, fail));
       await page.close();
     }
   } catch (error) {
     fail(error instanceof Error ? error.message : String(error));
   } finally {
-    await browser.close();
+    if (browser) await browser.close();
   }
 
+  console.log(JSON.stringify({
+    status: failures ? "AUTOMATED_FAIL" : "AUTOMATED_PASS",
+    checks: reports,
+    optionalAxe: AxeBuilder ? "EXECUTED" : "NOT_TESTED",
+    wcagConformance: "MANUAL_REVIEW_REQUIRED",
+  }, null, 2));
   if (!failures) {
-    console.log("Rendered checks passed; human accessibility review remains required.");
+    console.log("Automated rendered checks passed; they do not establish WCAG conformance.");
   }
   process.exitCode = failures ? 1 : 0;
 }

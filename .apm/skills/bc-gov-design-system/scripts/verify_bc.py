@@ -5,8 +5,9 @@ Inputs: target path, mode, consumer project root, optional official root, and
 resolved token CSS. Dependencies: Python stdlib plus `source_resolver.py`;
 `markitdown` is optional for PPTX text extraction.
 Usage: python verify_bc.py --mode <mode> --project-root <root> --target <path>
-Index: IssueLog, collect_text_files, resolve_evidence, check_common, check_core,
-check_react, check_blazor, check_sharepoint, check_pptx, check_oracle_forms,
+Index: IssueLog, mask_comments, collect_text_files, collect_pptx_files,
+resolve_evidence, check_common, check_core, check_react, check_blazor,
+check_sharepoint, check_pptx, check_oracle_forms,
 parse_arguments, main.
 """
 
@@ -18,6 +19,7 @@ import re
 import subprocess
 import sys
 import zipfile
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 from typing import Callable
 
@@ -75,6 +77,15 @@ class IssueLog:
         return any(issue["severity"] == "error" for issue in self.issues)
 
 
+def mask_comments(text: str) -> str:
+    """Replace comment contents with spaces while preserving character offsets."""
+    return re.sub(
+        r"/\*[\s\S]*?\*/|<!--[\s\S]*?-->",
+        lambda match: " " * len(match.group()),
+        text,
+    )
+
+
 def collect_text_files(target: Path, log: IssueLog) -> dict[Path, str]:
     """Read supported target files while excluding generated dependency folders."""
     suffixes = {
@@ -101,7 +112,7 @@ def collect_text_files(target: Path, log: IssueLog) -> dict[Path, str]:
             and not any(part in path.parts for part in ("node_modules", "bin", "obj", ".git"))
         ]
         if target.is_dir()
-        else [target]
+        else ([] if target.suffix.lower() == ".pptx" else [target])
     )
     texts: dict[Path, str] = {}
     for path in paths:
@@ -112,6 +123,13 @@ def collect_text_files(target: Path, log: IssueLog) -> dict[Path, str]:
     if not paths:
         log.add(target, "", 0, "No supported source files found")
     return texts
+
+
+def collect_pptx_files(target: Path) -> list[Path]:
+    """Return PowerPoint binaries without attempting UTF-8 decoding."""
+    if target.suffix.lower() == ".pptx":
+        return [target]
+    return list(target.rglob("*.pptx")) if target.is_dir() else []
 
 
 def resolve_evidence(args: argparse.Namespace) -> tuple[dict[str, str], str]:
@@ -189,19 +207,22 @@ def check_core(
     )
     _check_core_assets(texts, args.target if args.target.is_dir() else args.target.parent, log)
     for path, text in texts.items():
-        for match in re.finditer(r"#[\da-fA-F]{3,8}\b", text):
-            start = text.rfind("{", 0, match.start())
-            end = text.rfind("}", 0, match.start())
-            line = text[text.rfind("\n", 0, match.start()) + 1 : match.start()]
+        scan_text = mask_comments(text)
+        for match in re.finditer(r"#[\da-fA-F]{3,8}\b", scan_text):
+            start = scan_text.rfind("{", 0, match.start())
+            end = scan_text.rfind("}", 0, match.start())
+            line = scan_text[scan_text.rfind("\n", 0, match.start()) + 1 : match.start()]
             if re.search(r"--[\w-]+\s*:", line):
                 continue
             if re.search(r'(?:href|id)\s*=\s*["\']$', line):
+                continue
+            if re.search(r"url\(\s*[\"']?[^)]*$", scan_text[: match.start()], re.I):
                 continue
             if start > end or re.search(r'style\s*=\s*["\'][^"\']*$', line):
                 log.add(path, text, match.start(), "Raw colour outside an authoritative token declaration")
         log.find(
             path,
-            text,
+            scan_text,
             r"(?<![-\w])(?:color|background(?:-color)?|border(?:-color)?|outline(?:-color)?|fill|stroke)\s*:\s*[^;{}]*(?:\brgb|hsl|hwb|lab|lch|oklab|oklch|white|black|navy|red|blue|green|gray|grey|yellow|orange|purple|pink)\b",
             "Use official token variables instead of literal functional or named colours",
             re.I,
@@ -229,8 +250,16 @@ def check_react(args: argparse.Namespace, texts: dict[Path, str], combined: str,
         "@bcgov/design-system-react-components" in combined,
         "Use @bcgov/design-system-react-components",
     )
+    supported = (
+        r"@bcgov/design-system-react-components/(?!ssr(?:[\"'])|style\.css(?:[\"'])|css/)"
+    )
     for path, text in texts.items():
-        log.find(path, text, r"@bcgov/design-system-react-components/", "Import the documented package entry; avoid deep imports")
+        log.find(
+            path,
+            text,
+            supported,
+            "Import the package root or a documented /ssr, /style.css, /css/* entry; avoid deep imports",
+        )
         log.find(path, text, r"<Button\b[^>]*\bonClick\s*=", "Use onPress on Button", re.S)
         log.find(path, text, r"<[\w.-]+\b[^>]*className\s*=\s*[\"']bcds-", "Do not override component internals", re.S)
 
@@ -287,17 +316,52 @@ def check_pptx(args: argparse.Namespace, texts: dict[Path, str], log: IssueLog) 
         log.find(path, text, "•", "Use bullet options instead of Unicode bullets")
         if "source_resolver.py" not in text or "tokens-json" not in text:
             log.add(path, text, 0, "PowerPoint generator must resolve @bcgov/design-tokens at runtime")
-    decks = (
-        [args.target]
-        if args.target.suffix.lower() == ".pptx"
-        else ([path for path in args.target.rglob("*.pptx")] if args.target.is_dir() else [])
-    )
+    decks = collect_pptx_files(args.target)
     for deck in decks:
         try:
             with zipfile.ZipFile(deck) as archive:
+                bad_entry = archive.testzip()
+                if bad_entry:
+                    log.add(deck, "", 0, f"Corrupt ZIP entry: {bad_entry}")
                 slides = [name for name in archive.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", name)]
                 if not slides:
                     log.add(deck, "", 0, "No slide XML found in deck")
+                for slide in slides:
+                    try:
+                        xml = ElementTree.fromstring(archive.read(slide))
+                    except ElementTree.ParseError as exc:
+                        log.add(deck, "", 0, f"Invalid slide XML in {slide}: {exc}")
+                        continue
+                    text_nodes = xml.findall(".//{http://schemas.openxmlformats.org/drawingml/2006/main}t")
+                    if not any(node.text and node.text.strip() for node in text_nodes):
+                        log.add(deck, "", 0, f"No slide text found in {slide}", "warning")
+                    pictures = xml.findall(".//{http://schemas.openxmlformats.org/presentationml/2006/main}pic")
+                    for picture in pictures:
+                        description = picture.find(
+                            ".//{http://schemas.openxmlformats.org/presentationml/2006/main}cNvPr"
+                        )
+                        if description is None or not description.attrib.get("descr"):
+                            log.add(deck, "", 0, f"Image without alt/description in {slide}", "warning")
+                relationships = [
+                    name
+                    for name in archive.namelist()
+                    if name.startswith("ppt/slides/_rels/") and name.endswith(".rels")
+                ]
+                for relationship in relationships:
+                    rel_xml = ElementTree.fromstring(archive.read(relationship))
+                    for item in rel_xml:
+                        target = item.attrib.get("Target", "")
+                        if target.startswith("../media/"):
+                            media = str(Path("ppt/slides") / target).replace("\\", "/")
+                            parts = media.split("/")
+                            normalized: list[str] = []
+                            for part in parts:
+                                if part == "..":
+                                    normalized.pop()
+                                elif part != ".":
+                                    normalized.append(part)
+                            if "/".join(normalized) not in archive.namelist():
+                                log.add(deck, "", 0, f"Missing slide image target {target}")
         except (OSError, zipfile.BadZipFile) as exc:
             log.add(deck, "", 0, f"Cannot read PowerPoint file: {exc}")
             continue
@@ -306,7 +370,13 @@ def check_pptx(args: argparse.Namespace, texts: dict[Path, str], log: IssueLog) 
             log.add(deck, "", 0, "markitdown unavailable or failed; inspect slides manually", "warning")
         else:
             log.require(deck, result.stdout, bool(result.stdout.strip()), "No slide text extracted")
-            log.find(deck, result.stdout, r"\b(?:lorem|ipsum|xxxx)\b", "Placeholder text found", re.I)
+            log.find(
+                deck,
+                result.stdout,
+                r"\b(?:lorem|ipsum|xxxx|presentation title|subtitle or department name)\b",
+                "Placeholder or fictional-example text found",
+                re.I,
+            )
 
 
 def check_oracle_forms(args: argparse.Namespace, combined: str, log: IssueLog) -> None:

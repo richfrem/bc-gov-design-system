@@ -44,6 +44,10 @@ TOKEN_VALUES = {
     "typography-font-size-h4": "1.5rem",
     "typography-font-size-h3": "1.75rem",
     "theme-gray-110": "#252423",
+    "theme-gray-white": "#ffffff",
+    "layout-border-radius-large": "6px",
+    "layout-margin-huge": "3.5rem",
+    "layout-margin-xlarge": "2rem",
 }
 
 
@@ -57,6 +61,7 @@ class GeneratorTest(unittest.TestCase):
             **{
                 source: "#ffffff" if "color" in source else "1rem"
                 for source in ALIASES.values()
+                if source and "calc(" not in source and "var(" not in source and not source.endswith("px")
             },
         }
         output = generate(tokens, "fixture")
