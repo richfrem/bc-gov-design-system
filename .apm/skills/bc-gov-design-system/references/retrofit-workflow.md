@@ -1,6 +1,17 @@
-# Retrofitting existing pages
+# Retrofit workflow
 
-1. **Baseline:** Run `python3 scripts/verify_bc.py --mode <mode> --target <path>` and save its diagnostics. Add `--full-page` for a complete page. Do not modify the target during this audit.
-2. **Record structure:** Extract headings, labels and associated inputs, field names and IDs, table headers, and all links. Preserve IDs, names and verified destinations. Record unmapped links for review; do not guess replacements.
-3. **Migrate incrementally:** Change one logical block at a time: header, content and forms, alerts and callouts, then footer. Preserve behavior and layout; compare each block with the baseline.
-4. **Verify:** After each block, rerun the static check and, when a page can be rendered, `node scripts/verify_render.mjs --url <url>`. Compare structure, link targets and behavior with the baseline, and review the relevant acceptance checklist. Resolve applicable failures; document any remaining findings and checks that could not run. The scripts do not replace accessibility or visual review.
+1. **Resolve and baseline:** Run the source resolver for the consumer project.
+   Run `verify_bc.py` from the installed skill with `--project-root` and
+   `--mode`; save diagnostics without changing the target.
+2. **Inventory:** Record routes, headings, labels, IDs, form behavior, table
+   structure, links, assets, and package versions. Record unresolved
+   destinations/facts for review; do not guess.
+3. **Change one block:** Header, navigation, content/forms, status/callouts, then
+   footer. Preserve behavior while replacing local values with resolved
+   official assets/tokens.
+4. **Differential check:** Rerun static checks and compare structure, links,
+   behavior, and keyboard order against the baseline.
+5. **Render:** Run `verify_render.mjs` when Playwright is available. Check
+   desktop/mobile, WCAG 2.2 AA mechanics, focus, overflow, fonts, and host rules.
+6. **Human review:** Review visual fidelity, content accuracy, Grade 8 language,
+   service facts, Indigenous content, and accessibility. Record limitations.

@@ -1,14 +1,15 @@
 # Installation & Lifecycle
 
-How to install, update and remove the **BC Government Design System** skill (`bc-gov-design-system`).
+How to install, update and remove the unofficial **B.C. Government Design System adapter** skill (`bc-gov-design-system`).
 
-The repository is an [APM](https://github.com/microsoft/apm) (Agent Package Manager) package: `apm.yml` and `.apm/skills/` sit at the repository root. Everything APM installs is committed to git, so there is no build or copy step. Clone the repository and run `apm install` on the clone. This works the same on Windows, macOS and Linux.
+The repository is an [APM](https://github.com/microsoft/apm) package. The skill itself does not bundle upstream design tokens, fonts, React components, docs, or logos. It resolves those from the consuming project's installed official packages or from an active official `bcgov/design-system` checkout.
 
 ## Dependencies and install order
 
 This is a **level 1** package.
 
-- **Needs installed first:** nothing. `apm.yml` has `dependencies: {}`.
+- **Needs installed first:** no APM package dependency; `apm.yml` has `dependencies: {}`.
+- **Consumer dependencies:** depending on mode, install `@bcgov/bc-sans`, `@bcgov/design-tokens`, and `@bcgov/design-system-react-components` in the consuming project. The skill never installs npm packages silently.
 - **Needed by:** `sharepoint-workbench` (level 2) and the `sp-migration` plugin in CSB-Intranet (level 3). Install this package before them.
 - **Scope:** install it **globally** (section 3). A global install is recorded in `~/.apm/apm.yml`, not in this repo's `apm.yml`.
 - **One scope only:** if it is installed globally, don't also list it in another project's `apm.yml`, or it is installed twice. Check what is already global first:
@@ -131,12 +132,10 @@ Use the bc-gov-design-system skill to build a permit application form.
 
 The skill routes to one of five modes (`core`, `react`, `blazor`, `pptx`, `sharepoint`); see [architecture.md](architecture.md).
 
-Optional snippet for a consumer project's `CLAUDE.md` or `AGENTS.md`:
-
-```markdown
-## B.C. Government Design System
-Use the `bc-gov-design-system` skill before designing any UI. Quick rules: BC Sans only; primary `#013366`, hover `#1E5189`, focus `#2E5DD7`; text `#2D2D2D`, surface `#FAF9F8`, border `#D8D8D8`; 4px radius; no gradients or emoji; sentence-case copy; full-page footers include the Indigenous acknowledgment.
-```
+Do not copy a competing rule set into the consumer's `AGENTS.md`. Follow the
+official `AGENTS.example.md` strategy and load the installed package-specific
+`AGENTS.md` files. The skill's [source resolver](.apm/skills/bc-gov-design-system/scripts/source_resolver.py)
+reports exact package paths and versions.
 
 ## Local development (maintainers)
 
@@ -159,4 +158,7 @@ apm install "$PWD" --global --target claude,copilot,codex,agy --parallel-downloa
 
 ## Upgrading from the legacy layout (v1)
 
-Version 2.0.0 replaced the four skills (`bc-gov-design-system`, `bc-gov-react`, `bc-gov-blazor`, `bc-gov-pptx`), the `plugins/` symlink tree, `marketplace.json` and `symlinks.json` with one self-contained skill using modes. Uninstall any v1 copies before installing v2.
+Version 2.0.0 replaced four skills with one mode router. Version 3.0.0 removes
+bundled upstream assets and requires authoritative package/source resolution.
+Uninstall any v1 copy. Legacy `--color-*` consumers can use the generated
+compatibility output during migration; it is not a new canonical token source.

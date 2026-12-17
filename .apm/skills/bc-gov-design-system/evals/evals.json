@@ -15,7 +15,7 @@
     "id": "core-3",
     "mode": "core",
     "should_trigger": true,
-    "prompt": "I need a WCAG 2.1 AA compliant alert banner following BC government visual identity guidelines."
+    "prompt": "I need a WCAG 2.2 AA accessible alert banner following BC government visual identity guidelines."
   },
   {
     "id": "core-4",
@@ -226,7 +226,7 @@
     "mode": "react",
     "should_trigger": true,
     "prompt": "Use colors_and_type.css in my BC Gov React app that already uses @bcgov/design-system-react-components.",
-    "expected_behavior": "Route to React; explain the CSS namespace collision and use the React package guidance."
+    "expected_behavior": "Explain that the skill no longer bundles this alias file, preserve old consumers only through generated compatibility output, and use installed package guidance."
   },
   {
     "id": "boundary-2",
@@ -265,5 +265,26 @@
     "mode": "oracle-forms",
     "should_trigger": false,
     "prompt": "Compile this Oracle Forms .fmb against the dev database with frmcmp_batch."
+  },
+  {
+    "id": "source-resolution-1",
+    "mode": "core",
+    "should_trigger": true,
+    "prompt": "Apply the BC design system in an APM-installed consumer, but @bcgov/design-tokens is missing.",
+    "expected_behavior": "Identify the missing package and required artifact, do not install silently, and do not fall back to copied token values."
+  },
+  {
+    "id": "source-resolution-2",
+    "mode": "react",
+    "should_trigger": true,
+    "prompt": "Build this React form using the installed BC components and their actual TypeScript declarations.",
+    "expected_behavior": "Resolve node_modules package AGENTS.md and dist/index.d.ts, then validate examples against that version."
+  },
+  {
+    "id": "migration-1",
+    "mode": "blazor",
+    "should_trigger": true,
+    "prompt": "Migrate an existing Blazor app away from the skill's old --color-* token names.",
+    "expected_behavior": "Generate compatibility aliases from authoritative tokens or migrate consumers to official names; do not retain a hand-maintained palette."
   }
 ]

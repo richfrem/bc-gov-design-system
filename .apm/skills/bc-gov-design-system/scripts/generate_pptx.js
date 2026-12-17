@@ -1,48 +1,103 @@
 /**
- * BC Government Design System — PowerPoint template generator
- * Uses pptxgenjs. Run: node generate.js
- * Output: output.pptx by default; optional output path in argv[2]
- *
- * Fonts: Calibri (BC Sans substitute — install BC Sans for production)
- * Colors: BC Design System tokens (no # prefix — pptxgenjs requirement)
+ * Purpose: generate a PowerPoint adapter from authoritative B.C. tokens.
+ * Inputs: consumer project root, @bcgov/design-tokens, approved `--logo`, and
+ * consumer-installed `pptxgenjs`; Python 3 and source_resolver.py are required.
+ * Usage: node scripts/generate_pptx.js --project-root <root> --logo <path>
+ *        --output <deck.pptx>.
+ * Index: option, pptxColor, mkShadow, twoPanel, iconCircle, footerRule.
+ * Tokens and visual assets are never bundled in the skill.
  */
 
 const pptxgen = require("pptxgenjs");
+const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 
-// ── Token map (hex without #) ─────────────────────────────────────────────
+/**
+ * Read an option value from the command line.
+ *
+ * @param {string} name - Long option name.
+ * @returns {string|undefined} Option value.
+ */
+function option(name) {
+  const index = process.argv.indexOf(name);
+  return index >= 0 ? process.argv[index + 1] : undefined;
+}
+
+const projectRoot = path.resolve(option("--project-root") || process.cwd());
+const resolverPath = path.join(__dirname, "source_resolver.py");
+const python = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+const resolved = JSON.parse(execFileSync(python, [
+  resolverPath, "--project-root", projectRoot, "--strict-generation", "--tokens-json"
+], { encoding: "utf8" }));
+const tokens = resolved.tokens;
+/**
+ * Convert an authoritative hex token to the format required by pptxgenjs.
+ *
+ * @param {string} name - Official design-token variable name.
+ * @returns {string} Six-digit hex value without a prefix.
+ */
+const pptxColor = name => {
+  const value = tokens[name];
+  if (!/^#[0-9a-fA-F]{6}$/.test(value || "")) {
+    throw new Error(`Token ${name} is not a six-digit colour in @bcgov/design-tokens`);
+  }
+  return value.slice(1).toUpperCase();
+};
 const C = {
-  navy:       "013366",
-  navyHover:  "1E5189",
-  navyDark:   "01264C",
-  focus:      "2E5DD7",
-  link:       "255A90",
-  textPrimary:"2D2D2D",
-  textSecond: "474543",
-  textMuted:  "9F9D9C",
-  textInvert: "FFFFFF",
-  surface:    "FAF9F8",
-  surfaceHov: "EDEBE9",
-  dark:       "252423",
-  border:     "D8D8D8",
-  borderDark: "353433",
-  indigenous: "FBD389",
-  success:    "42814A",
-  successBg:  "F6FFF8",
-  warning:    "F8BB47",
-  warningBg:  "FEF1D8",
-  danger:     "CE3E39",
-  dangerBg:   "F4E1E2",
-  infoBg:     "D8EAFD",
-  white:      "FFFFFF",
+  navy: pptxColor("surface-color-primary-default"),
+  navyHover: pptxColor("surface-color-primary-hover"),
+  navyDark: pptxColor("surface-color-primary-pressed"),
+  focus: pptxColor("surface-color-border-active"),
+  link: pptxColor("typography-color-link"),
+  textPrimary: pptxColor("typography-color-primary"),
+  textSecond: pptxColor("typography-color-secondary"),
+  textMuted: pptxColor("typography-color-placeholder"),
+  textInvert: pptxColor("typography-color-primary-invert"),
+  textInvertSecond: pptxColor("typography-color-secondary-invert"),
+  surface: pptxColor("surface-color-background-light-gray"),
+  surfaceHov: pptxColor("surface-color-secondary-hover"),
+  dark: pptxColor("theme-gray-110"),
+  border: pptxColor("surface-color-border-default"),
+  borderDark: pptxColor("surface-color-border-dark"),
+  indigenous: pptxColor("theme-gold-60"),
+  success: pptxColor("support-border-color-success"),
+  successBg: pptxColor("support-surface-color-success"),
+  warning: pptxColor("support-border-color-warning"),
+  warningBg: pptxColor("support-surface-color-warning"),
+  danger: pptxColor("support-border-color-danger"),
+  dangerBg: pptxColor("support-surface-color-danger"),
+  infoBg: pptxColor("support-surface-color-info"),
+  white: pptxColor("theme-gray-white"),
 };
 
-const FONT   = "Calibri";
-const LOGO   = path.join(__dirname, "bc-logo.png");
+let logo = option("--logo");
+if (!logo) {
+  try {
+    const found = JSON.parse(execFileSync(python, [
+      resolverPath, "--project-root", projectRoot, "--resource", "official-logo-svg"
+    ], { encoding: "utf8" }));
+    logo = found.path;
+  } catch {
+    console.error(
+      "Approved logo not resolved. Pass --logo <path-to-approved-asset>. " +
+      "The skill intentionally does not bundle government visual assets."
+    );
+    process.exit(2);
+  }
+}
+if (!fs.existsSync(logo)) {
+  console.error(`Logo source does not exist: ${logo}`);
+  process.exit(2);
+}
+
+const FONT = "BC Sans";
+const LOGO = path.resolve(logo);
 const W      = 10;   // slide width inches (16x9)
 const H      = 5.625;
 
 // ── Shadow factory (never reuse objects — pptxgenjs mutates in place) ──────
+/** @returns {object} Fresh shadow options; pptxgenjs mutates option values. */
 const mkShadow = () => ({
   type: "outer", color: "000000", blur: 6, offset: 2, angle: 135, opacity: 0.12
 });
@@ -50,6 +105,13 @@ const mkShadow = () => ({
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 /** Solid navy left band + off-white right panel */
+/**
+ * Add the standard two-panel slide background.
+ *
+ * @param {object} slide - pptxgenjs slide.
+ * @param {number} [navyWidth=3.2] - Left panel width in inches.
+ * @returns {void}
+ */
 function twoPanel(slide, navyWidth = 3.2) {
   slide.addShape("rect", {
     x: 0, y: 0, w: navyWidth, h: H,
@@ -62,6 +124,16 @@ function twoPanel(slide, navyWidth = 3.2) {
 }
 
 /** Colored circle used as an icon stand-in */
+/**
+ * Add a circular icon stand-in with a visible label.
+ *
+ * @param {object} slide - pptxgenjs slide.
+ * @param {number} x - Horizontal position.
+ * @param {number} y - Vertical position.
+ * @param {string} color - Six-digit slide color.
+ * @param {string} label - Short visible label.
+ * @returns {void}
+ */
 function iconCircle(slide, x, y, color, label) {
   slide.addShape("ellipse", {
     x, y, w: 0.45, h: 0.45,
@@ -75,6 +147,12 @@ function iconCircle(slide, x, y, color, label) {
 }
 
 /** Standard content-slide footer rule */
+/**
+ * Add a standard footer divider rule.
+ *
+ * @param {object} slide - pptxgenjs slide.
+ * @returns {void}
+ */
 function footerRule(slide) {
   slide.addShape("rect", {
     x: 0.5, y: H - 0.18, w: W - 1, h: 0.02,
@@ -90,6 +168,7 @@ pres.layout  = "LAYOUT_16x9";
 pres.author  = "BC Government Design System";
 pres.title   = "BC Government Presentation Template";
 pres.subject = "B.C. Government Design System presentation template";
+const fictionNotice = "Fictional reference content - replace and verify before use";
 
 // ─── Slide 1 — Title ─────────────────────────────────────────────────────────
 {
@@ -108,7 +187,7 @@ pres.subject = "B.C. Government Design System presentation template";
   // Vertical divider
   s.addShape("rect", {
     x: 0.5, y: 1.35, w: W - 1, h: 0.03,
-    fill: { color: "1E5189" }, line: { color: "1E5189" }
+    fill: { color: C.navyHover }, line: { color: C.navyHover }
   });
 
   // Title
@@ -122,14 +201,18 @@ pres.subject = "B.C. Government Design System presentation template";
   s.addText("Subtitle or department name  ·  Month Year", {
     x: 0.5, y: 2.85, w: 8.5, h: 0.5,
     fontFace: FONT, fontSize: 16, bold: false,
-    color: "CADCFC", align: "left", margin: 0
+    color: C.textInvertSecond, align: "left", margin: 0
   });
 
   // Presenter line
   s.addText("Presenter name  ·  Role  ·  Ministry", {
     x: 0.5, y: 3.5, w: 8.5, h: 0.4,
     fontFace: FONT, fontSize: 13,
-    color: "9BBAD6", align: "left", margin: 0
+    color: C.textInvertSecond, align: "left", margin: 0
+  });
+  s.addText(fictionNotice, {
+    x: 0.5, y: H - 0.52, w: 8.5, h: 0.25,
+    fontFace: FONT, fontSize: 9, color: C.textInvertSecond, margin: 0
   });
 }
 
@@ -198,7 +281,7 @@ pres.subject = "B.C. Government Design System presentation template";
   s.addText("01", {
     x: 0, y: 1.6, w: 3.2, h: 1.2,
     fontFace: FONT, fontSize: 72, bold: true,
-    color: "1E5189", align: "center", valign: "middle", margin: 0
+    color: C.navyHover, align: "center", valign: "middle", margin: 0
   });
 
   // Section title on right
@@ -302,9 +385,9 @@ pres.subject = "B.C. Government Design System presentation template";
   });
 
   const stats = [
-    { num: "87%",   label: "Satisfaction rate" },
-    { num: "2.4M",  label: "Transactions per year" },
-    { num: "42",    label: "Services digitized" },
+    { num: "87%*",  label: "Example satisfaction rate" },
+    { num: "2.4M*", label: "Example annual transactions" },
+    { num: "42*",   label: "Example services digitized" },
   ];
 
   stats.forEach(({ num, label }, i) => {
@@ -317,7 +400,7 @@ pres.subject = "B.C. Government Design System presentation template";
     s.addText(label, {
       x: 0.5, y: y + 0.72, w: 3.8, h: 0.38,
       fontFace: FONT, fontSize: 13,
-      color: "CADCFC", align: "center", margin: 0
+      color: C.textInvertSecond, align: "center", margin: 0
     });
   });
 
@@ -388,11 +471,11 @@ pres.subject = "B.C. Government Design System presentation template";
 
   const tableData = [
     [mkHeader("Service"), mkHeader("Volume"), mkHeader("Satisfaction"), mkHeader("Status")],
-    [mkCell("Online application", true), mkCell("124,500", true, "right"), mkCell("91%", true, "center"), mkCell("Live", true)],
-    [mkCell("Renewal portal",     false), mkCell("87,200",  false, "right"), mkCell("88%", false, "center"), mkCell("Live", false)],
-    [mkCell("Document upload",    true),  mkCell("43,100",  true,  "right"), mkCell("79%", true,  "center"), mkCell("Beta", true)],
-    [mkCell("Payment gateway",    false), mkCell("201,300", false, "right"), mkCell("94%", false, "center"), mkCell("Live", false)],
-    [mkCell("Status tracker",     true),  mkCell("65,800",  true,  "right"), mkCell("85%", true,  "center"), mkCell("Pilot", true)],
+    [mkCell("Example application", true), mkCell("124,500*", true, "right"), mkCell("91%*", true, "center"), mkCell("Example", true)],
+    [mkCell("Example renewal", false), mkCell("87,200*", false, "right"), mkCell("88%*", false, "center"), mkCell("Example", false)],
+    [mkCell("Example upload", true), mkCell("43,100*", true, "right"), mkCell("79%*", true, "center"), mkCell("Example", true)],
+    [mkCell("Example payment", false), mkCell("201,300*", false, "right"), mkCell("94%*", false, "center"), mkCell("Example", false)],
+    [mkCell("Example status", true), mkCell("65,800*", true, "right"), mkCell("85%*", true, "center"), mkCell("Example", true)],
   ];
 
   s.addTable(tableData, {
@@ -418,7 +501,7 @@ pres.subject = "B.C. Government Design System presentation template";
 
   // Quote text
   s.addText(
-    "\u201CThe best government services are invisible \u2014 they just work. Our job is to get out of the way and let people accomplish what they came to do.\u201D",
+    "\u201CExample quotation for layout testing. Replace with verified, approved content before use.\u201D",
     {
       x: 0.85, y: 1.1, w: 7.8, h: 2.6,
       fontFace: FONT, fontSize: 22, bold: false, italic: true,
@@ -427,7 +510,7 @@ pres.subject = "B.C. Government Design System presentation template";
   );
 
   // Attribution
-  s.addText("Name, Role  ·  Ministry of Citizens\u2019 Services", {
+  s.addText("Fictional speaker · Example role · Example organization", {
     x: 0.85, y: 3.9, w: 7.8, h: 0.4,
     fontFace: FONT, fontSize: 13, bold: true,
     color: C.textSecond, align: "left", margin: 0
@@ -475,10 +558,10 @@ pres.subject = "B.C. Government Design System presentation template";
       fontFace: FONT, fontSize: 13, bold: true,
       color: C.dark, align: "center", valign: "middle", margin: 0
     });
-    s.addText(text, {
+    s.addText(`${text} (fictional example)`, {
       x: 1.1, y: y + 0.04, w: 8.4, h: 0.38,
       fontFace: FONT, fontSize: 14,
-      color: "CADCFC", align: "left", margin: 0
+      color: C.textInvertSecond, align: "left", margin: 0
     });
   });
 
@@ -486,12 +569,12 @@ pres.subject = "B.C. Government Design System presentation template";
   s.addText("Questions?  designsystem@gov.bc.ca", {
     x: 0.5, y: H - 0.55, w: 9, h: 0.3,
     fontFace: FONT, fontSize: 12,
-    color: "9BBAD6", align: "left", margin: 0
+    color: C.textInvertSecond, align: "left", margin: 0
   });
 }
 
 // ─── Write file ───────────────────────────────────────────────────────────────
-const outputPath = process.argv[2] || "output.pptx";
+const outputPath = option("--output") || "output.pptx";
 pres.writeFile({ fileName: outputPath })
   .then(() => console.log(`✓ ${outputPath} written`))
   .catch(err => { console.error("Error:", err); process.exit(1); });

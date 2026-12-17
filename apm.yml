@@ -1,6 +1,6 @@
 name: bc-gov-design-system
-version: 2.0.0
-description: 'B.C. Government Design System skill: official tokens, BC Sans, component patterns and WCAG 2.1 AA rules for HTML/CSS, React, Blazor and PowerPoint.'
+version: 3.0.0
+description: 'Unofficial APM skill that resolves and applies the B.C. Government Design System from authoritative official or installed sources.'
 author: 'richfrem'
 targets:
   - claude
