@@ -1,6 +1,6 @@
 # Installation & Lifecycle
 
-How to install, update and remove the unofficial **B.C. Government Design System adapter** skill (`bc-gov-design-system`).
+How to install, update and remove the unofficial **B.C. Government Design System adapter** skill (`applying-bc-design-system`).
 
 The repository is an [APM](https://github.com/microsoft/apm) package. The skill itself does not bundle upstream design tokens, fonts, React components, docs, or logos. It resolves those from the consuming project's installed official packages or from an active official `bcgov/design-system` checkout.
 
@@ -72,9 +72,9 @@ Deployed locations:
 
 ```text
 APM state & cache:           ~/.apm/                                (Windows: %USERPROFILE%\.apm\)
-Claude Code skills:          ~/.claude/skills/bc-gov-design-system/
-Copilot & Codex skills:      ~/.agents/skills/bc-gov-design-system/   (shared)
-Antigravity (agy) skills:    ~/.gemini/antigravity-cli/skills/bc-gov-design-system/
+Claude Code skills:          ~/.claude/skills/applying-bc-design-system/
+Copilot & Codex skills:      ~/.agents/skills/applying-bc-design-system/   (shared)
+Antigravity (agy) skills:    ~/.gemini/antigravity-cli/skills/applying-bc-design-system/
 ```
 
 Global (user-scope) support differs by harness: `claude` supports every primitive; `copilot`, `codex` and `agy` support skills but only some other primitives. This package is a single skill, so all four harnesses get it.
@@ -127,27 +127,27 @@ A failed install is safe to retry: APM restores `apm.yml` and commits nothing.
 ## Use
 
 ```text
-Use the bc-gov-design-system skill to build a permit application form.
+Use the applying-bc-design-system skill to build a permit application form.
 ```
 
 The skill routes to one of five modes (`core`, `react`, `blazor`, `pptx`, `sharepoint`); see [architecture.md](architecture.md).
 
 Do not copy a competing rule set into the consumer's `AGENTS.md`. Follow the
 official `AGENTS.example.md` strategy and load the installed package-specific
-`AGENTS.md` files. The skill's [source resolver](.apm/skills/bc-gov-design-system/scripts/source_resolver.py)
+`AGENTS.md` files. The skill's [source resolver](.apm/skills/applying-bc-design-system/scripts/source_resolver.py)
 reports exact package paths and versions.
 
 ## Local development (maintainers)
 
-Edit sources under `.apm/skills/bc-gov-design-system/`, never the deployed copies. Then:
+Edit sources under `.apm/skills/applying-bc-design-system/`, never the deployed copies. Then:
 
 ```bash
 # Validate the package layout
 python3 <path-to-packaging-with-apm>/scripts/validate_apm_package.py --path .
 
 # Audit the skill against authoring standards
-python3 <path-to-authoring-skills>/scripts/audit_skill.py .apm/skills/bc-gov-design-system --mode source
-python3 <path-to-authoring-skills>/scripts/audit_skill.py .apm/skills/bc-gov-design-system --mode installed
+python3 <path-to-authoring-skills>/scripts/audit_skill.py .apm/skills/applying-bc-design-system --mode source
+python3 <path-to-authoring-skills>/scripts/audit_skill.py .apm/skills/applying-bc-design-system --mode installed
 ```
 
 Reinstall globally from your clone to test (Windows, PowerShell; on macOS / Linux drop `--parallel-downloads 0`):

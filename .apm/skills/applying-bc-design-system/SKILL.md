@@ -1,5 +1,5 @@
 ---
-name: bc-gov-design-system
+name: applying-bc-design-system
 description: Applies and validates the B.C. Design System from authoritative official
   or installed @bcgov sources for React, HTML, Blazor, SharePoint, PowerPoint, and
   Oracle Forms. Use for BC Gov UI, tokens, BC Sans, accessibility, retrofit, or

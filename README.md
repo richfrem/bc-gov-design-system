@@ -2,15 +2,15 @@
 
 This is my personal project, not an official B.C. Government repository or product. I built it to make guidance from the B.C. Government Design System accessible to agentic coding tools as a reusable skill.
 
-The skill lives at [`.apm/skills/bc-gov-design-system`](.apm/skills/bc-gov-design-system/). It is an [APM](https://github.com/microsoft/apm) adapter with six modes: `core`, `react`, `blazor`, `pptx`, `sharepoint`, and `oracle-forms`. The official `bcgov/design-system` repository and installed `@bcgov/*` packages own tokens, fonts, components, documentation, visual assets, and requirements; this skill owns source resolution, implementation workflows, generators, checks, and retrofit procedures. It is independent of, and is not affiliated with or endorsed by, the Province of British Columbia.
+The skill lives at [`.apm/skills/applying-bc-design-system`](.apm/skills/applying-bc-design-system/). It is an [APM](https://github.com/microsoft/apm) adapter with six modes: `core`, `react`, `blazor`, `pptx`, `sharepoint`, and `oracle-forms`. The official `bcgov/design-system` repository and installed `@bcgov/*` packages own tokens, fonts, components, documentation, visual assets, and requirements; this skill owns source resolution, implementation workflows, generators, checks, and retrofit procedures. It is independent of, and is not affiliated with or endorsed by, the Province of British Columbia.
 
-**Evidence:** reviewed the clean local official clone at commit `4c31788779010935ef0767dd4c80aeead75726ea` on `main`. It reports token source 5.1.0, token `dist` metadata 5.0.0, and React components 0.9.1. The resolver reports this discrepancy instead of choosing silently. See [upstream-sources.md](.apm/skills/bc-gov-design-system/references/upstream-sources.md).
+**Evidence:** reviewed the clean local official clone at commit `4c31788779010935ef0767dd4c80aeead75726ea` on `main`. It reports token source 5.1.0, token `dist` metadata 5.0.0, and React components 0.9.1. The resolver reports this discrepancy instead of choosing silently. See [upstream-sources.md](.apm/skills/applying-bc-design-system/references/upstream-sources.md).
 
 ## Layout
 
 ```
 apm.yml                                  package manifest
-.apm/skills/bc-gov-design-system/
+.apm/skills/applying-bc-design-system/
   SKILL.md                               router (picks the mode)
   references/modes/{core,react,blazor,pptx,sharepoint,oracle-forms}.md
   references/                            component guidance, retrofit workflow and acceptance-criteria/
@@ -41,17 +41,17 @@ apm install "$PWD" --global --target claude,copilot,codex,agy
 
 Project-local: run `apm install <path-to-clone> --target claude,copilot,codex,agy` inside the project, and git-ignore the deployed folders (`.agents/`, `.claude/`, `.codex/`, `.github/agents/`, `apm_modules/`).
 
-Verify the skill appears under `~/.agents/skills/bc-gov-design-system/` (global) or the project's harness folder.
+Verify the skill appears under `~/.agents/skills/applying-bc-design-system/` (global) or the project's harness folder.
 
 ## Use
 
 ```
-Use the bc-gov-design-system skill to build a permit application form.
+Use the applying-bc-design-system skill to build a permit application form.
 ```
 
 ## Upstream
 
-This personal project references workflows from the [B.C. Government Design System](https://github.com/bcgov/design-system), maintained by the Province of British Columbia. It does not maintain a second token, font, component, or documentation set. Consumer projects install official packages; an official-repository development workflow resolves source directly. The full evidence and replacement inventory is in [the reconciliation report](.apm/skills/bc-gov-design-system/references/reconciliation-report.md).
+This personal project references workflows from the [B.C. Government Design System](https://github.com/bcgov/design-system), maintained by the Province of British Columbia. It does not maintain a second token, font, component, or documentation set. Consumer projects install official packages; an official-repository development workflow resolves source directly. The full evidence and replacement inventory is in [the reconciliation report](.apm/skills/applying-bc-design-system/references/reconciliation-report.md).
 
 ## License and attribution
 
